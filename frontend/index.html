@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VarPrio — Dual-Mode Germline &amp; Somatic Variant Prioritization Platform</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">8-STAGE</div>
+      <div>
+        <h1>VarPrio Clinical Variant Prioritization Engine</h1>
+        <p>Unified VEP / ANNOVAR • Trio &amp; Singleton • Germline Class 1–5 &amp; Somatic Tier I–IV • ClinGen SVI • 300 DPI Exports</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="api-pill" id="apiStatusPill">
+        <span class="dot"></span>
+        <span id="apiStatusText">Connecting...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT SIDEBAR: COHORTS, UPLOAD, GENE OPTIMIZER & THRESHOLDS -->
+    <aside class="sidebar">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>1. Reference Clinical Cohorts</h2>
+        </div>
+        <div class="cohort-grid">
+          <button class="btn btn-primary" id="btnCohortTrio">
+            Trio Germline Cohort (VEP + PED + SV + RNA)
+          </button>
+          <button class="btn btn-secondary" id="btnCohortSingleton">
+            Singleton Germline Cohort (ANNOVAR)
+          </button>
+          <button class="btn btn-accent" id="btnCohortSomatic">
+            Dual Germline + Somatic Oncology (Tier I–IV)
+          </button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>2. Upload Annotated Files</h2>
+        </div>
+        <div class="form-group">
+          <label for="vcfFile">Annotated VCF (.vcf / .vcf.gz) <span class="req">*</span></label>
+          <input type="file" id="vcfFile" accept=".vcf,.gz,.vcf.gz" />
+          <small>Auto-detects VEP (CSQ), ANNOVAR (Func.refGene), and Tumor/Normal or Somatic flags</small>
+        </div>
+        <div class="form-group">
+          <label for="pedFile">Optional Pedigree (.ped)</label>
+          <input type="file" id="pedFile" accept=".ped,.txt" />
+          <small>Presence of .ped auto-activates Stage 5A Trio segregation</small>
+        </div>
+        <div class="form-group">
+          <label for="hpoText">HPO Phenotype Terms (.txt or paste)</label>
+          <textarea id="hpoText" rows="2" placeholder="HP:0001250&#10;HP:0001263"></textarea>
+          <input type="file" id="hpoFile" accept=".txt,.tsv" class="mt-xs" />
+        </div>
+        <details class="sub-details">
+          <summary>Optional Stage 7 SV (AnnotSV) &amp; Stage 8 RNA-seq (DROP)</summary>
+          <div class="form-group mt-xs">
+            <label for="svFile">AnnotSV TSV (.tsv)</label>
+            <input type="file" id="svFile" accept=".tsv,.txt" />
+          </div>
+          <div class="form-group">
+            <label for="rnaFile">DROP OUTRIDER/FRASER TSV (.tsv)</label>
+            <input type="file" id="rnaFile" accept=".tsv,.txt" />
+          </div>
+        </details>
+        <button class="btn btn-primary w-full mt-sm" id="btnRunCustom">
+          Execute 8-Stage Pipeline
+        </button>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>3. Gene-of-Interest Optimizer</h2>
+        </div>
+        <div class="form-group">
+          <label for="targetGenesInput">Target Genes (comma/space separated)</label>
+          <input type="text" id="targetGenesInput" placeholder="e.g. SCN1A, PMM2, EGFR, BRCA1" />
+          <div class="chip-row mt-xs">
+            <button type="button" class="chip" data-genes="SCN1A,PMM2,ABCA4">Neuro/Epilepsy</button>
+            <button type="button" class="chip" data-genes="MYH7,MYBPC3,TTN,SCN5A">Cardio Panel</button>
+            <button type="button" class="chip" data-genes="EGFR,BRAF,BRCA1,PIK3CA,TP53">Oncology/HRD</button>
+            <button type="button" class="chip" data-genes="">Clear</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="geneOptMode">Optimization Strategy</label>
+          <select id="geneOptMode">
+            <option value="boost_priority" selected>Boost Priority (Score Bonus + Highlight)</option>
+            <option value="panel_plus_novel">Target Panel First + Top Novel/Actionable</option>
+            <option value="filter_only">Filter Only (Restrict to Target Genes)</option>
+            <option value="off">Off (Unbiased Genome-Wide)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="genePriorityBonus">Priority Bonus</label>
+            <input type="number" id="genePriorityBonus" value="0.25" min="0" max="1" step="0.05" />
+          </div>
+          <div class="form-group checkbox-wrap">
+            <label>
+              <input type="checkbox" id="relaxedTargetAf" />
+              Relax AF ≤1% for target genes
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>4. Screening Scope &amp; ClinGen SVI Rules</h2>
+        </div>
+        <div class="form-group">
+          <label for="analysisContext">Variant Screening Scope</label>
+          <select id="analysisContext">
+            <option value="dual" selected>Dual Screening: Germline + Somatic (Class 1–5 &amp; Tier I–IV)</option>
+            <option value="germline">Germline Only (ACMG/AMP Class 1–5)</option>
+            <option value="somatic">Somatic Only (AMP/ASCO/CAP Tier I–IV &amp; VICC)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="seqType">Sequencing</label>
+            <select id="seqType">
+              <option value="WES" selected>WES (DP≥10)</option>
+              <option value="WGS">WGS (DP≥15)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="forceMode">Pedigree Mode</label>
+            <select id="forceMode">
+              <option value="auto" selected>Auto (.PED)</option>
+              <option value="trio">Force Trio</option>
+              <option value="singleton">Force Singleton</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="svi-checks">
+          <label title="ClinGen SVI (2020) strictly caps PM2 at Supporting (+1)">
+            <input type="checkbox" id="pm2SupportingOnly" checked disabled />
+            ClinGen SVI 2020: PM2_Supporting (+1 max)
+          </label>
+          <label title="Biesecker & Harrison (2018) ClinGen SVI removed PP5/BP6; ClinVar shown as informational badge only">
+            <input type="checkbox" id="disablePp5Bp6" checked disabled />
+            ClinGen SVI 2018: PP5/BP6 Removed (ClinVar Info Only)
+          </label>
+          <label title="PS2 requires confirmed maternity & paternity; unconfirmed uses PM6">
+            <input type="checkbox" id="parentageConfirmed" checked />
+            Parentage Confirmed (PS2 vs PM6)
+          </label>
+        </div>
+
+        <details class="sub-details mt-xs">
+          <summary>Advanced Stage 1–8 Thresholds</summary>
+          <div class="threshold-grid mt-xs">
+            <div><label>Min GQ</label><input type="number" id="minGq" value="20" /></div>
+            <div><label>Parent AB≤</label><input type="number" id="parentAbMax" value="0.05" step="0.01" /></div>
+            <div><label>Somatic VAF≥</label><input type="number" id="somaticMinVaf" value="0.05" step="0.01" /></div>
+            <div><label>Somatic DP≥</label><input type="number" id="somaticMinDp" value="20" step="5" /></div>
+            <div><label>Dom AF&lt;</label><input type="number" id="domAf" value="0.0001" step="0.00005" /></div>
+            <div><label>Rec AF&lt;</label><input type="number" id="recAf" value="0.01" step="0.001" /></div>
+            <div><label>REVEL PP3≥</label><input type="number" id="revelMin" value="0.644" step="0.01" /></div>
+            <div><label>REVEL Mod≥</label><input type="number" id="revelMod" value="0.773" step="0.01" /></div>
+            <div><label>SpliceAI≥</label><input type="number" id="spliceaiMin" value="0.20" step="0.05" /></div>
+            <div><label>LOEUF&lt;</label><input type="number" id="loeufMax" value="0.35" step="0.05" /></div>
+            <div><label>Exomiser≥</label><input type="number" id="exomiserMin" value="0.80" step="0.05" /></div>
+            <div><label>RNA |ΔΨ|≥</label><input type="number" id="rnaDpsiMin" value="0.30" step="0.05" /></div>
+          </div>
+        </details>
+
+        <button class="btn btn-primary w-full mt-sm" id="btnReoptimize" disabled>
+          Live Re-Optimize Current Run
+        </button>
+      </section>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <section class="workspace">
+      <div id="emptyState" class="empty-card">
+        <h2>Clinical Variant Prioritization Workbench</h2>
+        <p>
+          Load one of the <strong>Reference Clinical Cohorts</strong> (Trio Germline VEP, Singleton Germline ANNOVAR, or Dual Germline + Somatic Oncology)
+          from the left rail, or upload your own annotated VCF to run Stages 1–8.
+        </p>
+      </div>
+
+      <div id="resultsContainer" class="hidden">
+        <!-- KPI SUMMARY STRIP -->
+        <div class="kpi-strip" id="kpiStrip"></div>
+
+        <!-- TAB BAR -->
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tabOverview">Stage 1–8 Funnel</button>
+          <button class="tab-btn" data-tab="tabVariants">Prioritized Variants &amp; Tier I–IV</button>
+          <button class="tab-btn" data-tab="tabVisuals">Visual Insights &amp; 300 DPI Exports</button>
+          <button class="tab-btn" data-tab="tabAudit">SV/CNV &amp; Audit Log</button>
+          <button class="tab-btn" data-tab="tabGuidelines">ClinGen SVI &amp; Tier Reference</button>
+        </div>
+
+        <!-- TAB 1: OVERVIEW & FUNNEL -->
+        <div class="tab-pane active" id="tabOverview">
+          <div class="card">
+            <div class="card-header">
+              <h3>8-Stage Variant Attrition &amp; Transition Cutoffs</h3>
+              <div class="export-inline">
+                <button class="btn btn-sm btn-outline" onclick="exportTable('csv')">Export CSV</button>
+                <button class="btn btn-sm btn-outline" onclick="exportTable('tsv')">Export TSV</button>
+                <button class="btn btn-sm btn-outline" onclick="exportTable('json')">Export JSON</button>
+                <button class="btn btn-sm btn-primary" onclick="exportPdfReport()">Download Full PDF Report</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="funnelTable">
+                <thead>
+                  <tr>
+                    <th>Stage</th>
+                    <th>Pipeline Stage</th>
+                    <th>Input</th>
+                    <th>Retained</th>
+                    <th>Filtered</th>
+                    <th>Retention</th>
+                    <th>Standardized Cutoffs</th>
+                    <th>Tools</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card mt-md">
+            <div class="card-header">
+              <h3>Quick Preview: 6-Panel Publication Master Figure (300 DPI)</h3>
+              <div class="export-inline">
+                <button class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','png',300)">PNG 300dpi</button>
+                <button class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','pdf',300)">Vector PDF</button>
+                <button class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','tiff',300)">TIFF 300dpi</button>
+              </div>
+            </div>
+            <div class="preview-box">
+              <img id="masterCompositePreview" alt="Composite Summary Preview" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: VARIANTS & GENE SUMMARY -->
+        <div class="tab-pane" id="tabVariants">
+          <div class="card">
+            <div class="card-header">
+              <h3>Prioritized Variants (SNVs/Indels &amp; Stage 7 SVs/CNVs)</h3>
+              <div class="filter-bar">
+                <input type="text" id="variantSearch" placeholder="Filter gene, tier, biomarker, inheritance..." />
+                <select id="originFilter">
+                  <option value="ALL">All Origins</option>
+                  <option value="Germline">Germline</option>
+                  <option value="Somatic">Somatic</option>
+                  <option value="SV/CNV">SV/CNV</option>
+                </select>
+                <select id="acmgFilter">
+                  <option value="ALL">All Classes / Tiers</option>
+                  <option value="Pathogenic">Class 5 (Pathogenic)</option>
+                  <option value="Likely Pathogenic">Class 4 (Likely Pathogenic)</option>
+                  <option value="VUS">Class 3 (VUS)</option>
+                  <option value="Tier IA">Somatic Tier IA</option>
+                  <option value="Tier IB">Somatic Tier IB</option>
+                  <option value="Tier IIC">Somatic Tier IIC</option>
+                  <option value="Tier IID">Somatic Tier IID</option>
+                  <option value="Tier III">Somatic Tier III</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="variantsTable">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Gene</th>
+                    <th>Origin</th>
+                    <th>Variant</th>
+                    <th>Consequence / MANE</th>
+                    <th>Inheritance / VAF</th>
+                    <th>GT / DP / AB</th>
+                    <th>AF_popmax</th>
+                    <th>In Silico &amp; LOEUF</th>
+                    <th>ACMG Class &amp; Posterior</th>
+                    <th>Tier I–IV / Unified ID</th>
+                    <th>Lab / RNA QC</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card mt-md hidden" id="variantDetailDrawer">
+            <div class="card-header">
+              <h3 id="detailTitle">Variant Stage-by-Stage Evidence</h3>
+              <button class="btn btn-sm btn-ghost-dark" onclick="document.getElementById('variantDetailDrawer').classList.add('hidden')">Close</button>
+            </div>
+            <div id="detailBody" class="detail-grid"></div>
+          </div>
+
+          <div class="card mt-md">
+            <div class="card-header">
+              <h3>Gene-Level Prioritization Summary</h3>
+            </div>
+            <div class="table-wrap">
+              <table id="geneSummaryTable">
+                <thead>
+                  <tr>
+                    <th>Gene</th>
+                    <th>Origin(s)</th>
+                    <th>Target Match</th>
+                    <th>Variants</th>
+                    <th>Best ACMG / Tier ID</th>
+                    <th>Max Pts</th>
+                    <th>Max Exomiser</th>
+                    <th>LOEUF</th>
+                    <th>Inheritance / Clonality</th>
+                    <th>RNA PS3</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: VISUAL INSIGHTS & EXPORTS -->
+        <div class="tab-pane" id="tabVisuals">
+          <div class="visuals-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Most Insightful Graphical Visualizations (Select to Preview &amp; Export)</h3>
+              </div>
+              <div id="vizCatalogList" class="viz-catalog"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 id="activeVizTitle">Chart Preview</h3>
+                  <small id="activeVizInsight"></small>
+                </div>
+                <div class="export-controls">
+                  <select id="exportDpi">
+                    <option value="300" selected>300 DPI (Publication)</option>
+                    <option value="600">600 DPI (Ultra-High)</option>
+                    <option value="150">150 DPI (Draft)</option>
+                  </select>
+                  <button class="btn btn-sm btn-primary" id="btnExportPng">PNG</button>
+                  <button class="btn btn-sm btn-secondary" id="btnExportPdf">PDF</button>
+                  <button class="btn btn-sm btn-accent" id="btnExportTiff">TIFF</button>
+                </div>
+              </div>
+              <div class="preview-box">
+                <img id="activeVizImg" alt="Selected Visualization Preview" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: SV/CNV & AUDIT LOG -->
+        <div class="tab-pane" id="tabAudit">
+          <div class="card">
+            <div class="card-header">
+              <h3>Stage 7: Structural Variant / CNV Candidates (AnnotSV Class &amp; Tier I–IV)</h3>
+            </div>
+            <div class="table-wrap">
+              <table id="svTable">
+                <thead>
+                  <tr>
+                    <th>SV ID</th>
+                    <th>Coordinates</th>
+                    <th>Type</th>
+                    <th>Size (bp)</th>
+                    <th>Genes</th>
+                    <th>gnomAD-SV AF</th>
+                    <th>AnnotSV Class &amp; Tier ID</th>
+                    <th>Stage 7 Pass</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card mt-md">
+            <div class="card-header">
+              <h3>Filtered-Out Variants Audit Log (Why Variants Were Rejected)</h3>
+            </div>
+            <div class="table-wrap">
+              <table id="auditTable">
+                <thead>
+                  <tr>
+                    <th>Gene</th>
+                    <th>Origin</th>
+                    <th>Variant</th>
+                    <th>Stopped at Stage</th>
+                    <th>Proband GT/DP/AB</th>
+                    <th>Rejection Rationale</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: CLINGEN SVI & TIER I-V GUIDELINES -->
+        <div class="tab-pane" id="tabGuidelines">
+          <div class="card guide-card">
+            <h3>Implemented ClinGen SVI (ACMG/AMP) &amp; AMP/ASCO/CAP Tier I–IV Standards</h3>
+            <div class="guide-grid">
+              <div class="guide-box">
+                <h4>1. Germline ACMG/AMP 5-Class &amp; Posterior Probability (Tavtigian 2018/2020)</h4>
+                <ul>
+                  <li><strong>Class 5 — Pathogenic (≥10 pts)</strong>: &gt;99% posterior probability.</li>
+                  <li><strong>Class 4 — Likely Pathogenic (6–9 pts)</strong>: &gt;90%–99% posterior probability.</li>
+                  <li><strong>Class 3 — VUS (0–5 pts)</strong>: 10%–90% posterior probability.</li>
+                  <li><strong>Class 2 — Likely Benign (−1 to −6 pts)</strong>: 0.1%–10% posterior probability.</li>
+                  <li><strong>Class 1 — Benign (≤−7 pts)</strong>: &lt;0.1% posterior probability.</li>
+                </ul>
+              </div>
+              <div class="guide-box">
+                <h4>2. Somatic AMP/ASCO/CAP Tier I–IV &amp; VICC Oncogenicity (Li 2017 / Horak 2022)</h4>
+                <ul>
+                  <li><strong>Tier IA / IB</strong>: Strong clinical significance (FDA-approved / guideline-endorsed biomarker).</li>
+                  <li><strong>Tier IIC / IID</strong>: Potential clinical significance (clinical trials / off-label / oncogenic driver).</li>
+                  <li><strong>Tier III</strong>: Unknown clinical significance (Somatic VUS).</li>
+                  <li><strong>Tier IV</strong>: Benign / Likely Benign polymorphism (excluded when germline AF ≥ 1%).</li>
+                </ul>
+              </div>
+              <div class="guide-box">
+                <h4>3. ClinGen SVI Evidence Rules &amp; Independence Principle</h4>
+                <ul>
+                  <li><strong>PVS1 (Abou Tayoun 2018 / Walker 2023)</strong>: Withheld for Gain-of-Function; RNA evidence refines <code>PVS1_Strength(RNA)</code> rather than stacking <code>PS3</code> + <code>PP3</code> on canonical ±1/2 splice sites.</li>
+                  <li><strong>PS2 vs PM6 (SVI v1.1)</strong>: Mutually exclusive; requires genetic confirmation of both maternity and paternity for <code>PS2</code>.</li>
+                  <li><strong>PS3 / BS3 (Brnich 2019)</strong>: Scalable strength (Supporting / Moderate / Strong) by assay validation.</li>
+                  <li><strong>PM2 (SVI 2020) &amp; PP5/BP6 (SVI 2018)</strong>: <code>PM2_Supporting</code> (+1) by default; <code>PP5/BP6</code> discontinued to prevent double-counting.</li>
+                  <li><strong>PP3/BP4 (Pejaver 2022 / Bergquist 2025)</strong>: Single pre-selected calibrated predictor (REVEL: 0.644 / 0.773 / 0.932; benign ≤0.290; indeterminate 0.290–0.644); SpliceAI ≥0.20 / ≤0.10.</li>
+                  <li><strong>PP1 + PP4 Cap (Biesecker 2024)</strong>: Combined <code>PP1 + PP4</code> capped at +5 points; no <code>PP4 + PS4</code> double-counting; <code>PM1 + PP3</code> capped at Strong (+4).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
