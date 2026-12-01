@@ -3,9 +3,12 @@
 let CURRENT_RUN = null;
 let ACTIVE_CHART_ID = "composite_summary";
 
+const BACKEND_URL = "https://varprio-fastapi-backend.onrender.com";
+
 function apiUrl(path) {
-  return path;
+  return `${BACKEND_URL}${path}`;
 }
+
 
 async function pingBackend() {
   const pill = document.getElementById("apiStatusPill");
