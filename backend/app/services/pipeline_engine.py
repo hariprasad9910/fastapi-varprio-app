@@ -577,89 +577,98 @@ def run_prioritization_pipeline(
     # ------------------------------------------------------------------
     # STAGE 1: Assay-Calibrated Technical QC & Artifact Filtering
     # ------------------------------------------------------------------
+    s1_active = config.is_stage_active(1)
     s1_pass: list[VariantCandidate] = []
-    for v in in_scope_variants:
-        reasons: list[str] = []
-        is_somatic_assay = ctx == AnalysisContext.SOMATIC or v.variant_origin == "Somatic"
-
-        if is_somatic_assay:
-            if v.proband_dp is not None and v.proband_dp < somatic_min_dp:
-                reasons.append(f"Tumor DP {v.proband_dp} < {somatic_min_dp}x ({profile.display_name})")
-            if v.normal_dp is not None and v.normal_dp < profile.min_normal_dp:
-                reasons.append(f"Normal DP {v.normal_dp} < {profile.min_normal_dp}x")
-            if v.proband_alt_reads is not None and v.proband_alt_reads < min_alt_reads:
-                reasons.append(f"Alt reads AD {v.proband_alt_reads} < {min_alt_reads}")
-
-            # Somatic callers use TLOD & GERMQ instead of diploid GQ
-            if v.tlod is not None and v.tlod < config.min_tlod:
-                reasons.append(f"Mutect2 TLOD {v.tlod:.1f} < {config.min_tlod}")
-            if v.germq is not None and v.germq < config.min_germq:
-                reasons.append(f"Mutect2 GERMQ {v.germq:.1f} < {config.min_germq}")
-
-            vaf = v.tumor_vaf if v.tumor_vaf is not None else v.proband_ab
-            eff_min_vaf = (
-                profile.somatic_ultradeep_vaf
-                if (v.proband_dp is not None and v.proband_dp >= profile.somatic_ultradeep_dp and profile.profile_id == "somatic_wes")
-                else somatic_min_vaf
-            )
-            if vaf is not None and vaf < eff_min_vaf:
-                reasons.append(f"Tumor VAF {vaf:.3f} < {eff_min_vaf}")
-            if v.normal_vaf is not None and v.normal_vaf > somatic_max_norm_vaf:
-                reasons.append(f"Normal VAF {v.normal_vaf:.3f} > {somatic_max_norm_vaf}")
-            if config.filter_orientation_artifacts and v.orientation_artifact_flag:
-                reasons.append("Read-orientation artifact (F1R2/F2R1 or FFPE/8-oxoG)")
-            if config.filter_pon and v.pon_flag:
-                reasons.append("Panel of Normals (PoN) recurrent artifact")
-        else:
-            if v.proband_dp is not None and v.proband_dp < min_dp:
-                reasons.append(f"DP {v.proband_dp} < {min_dp}x ({profile.display_name})")
-            if v.proband_alt_reads is not None and v.proband_alt_reads < min_alt_reads:
-                reasons.append(f"Alt reads AD {v.proband_alt_reads} < {min_alt_reads}")
-            if profile.require_diploid_gq and v.proband_gq is not None and v.proband_gq < min_gq:
-                reasons.append(f"GQ {v.proband_gq} < {min_gq}")
-
-            ab_lo = config.indel_ab_min if v.variant_type == "INDEL" else config.het_ab_min
-            ab_hi = config.indel_ab_max if v.variant_type == "INDEL" else config.het_ab_max
-            if _is_het(v.proband_gt) and v.proband_ab is not None:
-                if not (ab_lo <= v.proband_ab <= ab_hi):
-                    reasons.append(f"Het AB {v.proband_ab:.2f} outside [{ab_lo}, {ab_hi}]")
-            elif _is_hom_alt(v.proband_gt) and v.proband_ab is not None:
-                if v.proband_ab < config.hom_ab_min:
-                    reasons.append(f"Hom AB {v.proband_ab:.2f} < {config.hom_ab_min}")
-
-            if is_trio:
-                for label, pdp in (("Mother", v.mother_dp), ("Father", v.father_dp)):
-                    if pdp is not None and pdp < min_dp:
-                        reasons.append(f"{label} DP {pdp} < {min_dp}x")
-
-        if v.mq is not None and v.mq < config.min_mq:
-            reasons.append(f"MQ {v.mq:.1f} < {config.min_mq}")
-        max_fs = config.max_fs_indel if v.variant_type == "INDEL" else config.max_fs_snv
-        if v.fs is not None and v.fs >= max_fs:
-            reasons.append(f"FS {v.fs:.1f} >= {max_fs}")
-        max_sor = config.max_sor_indel if v.variant_type == "INDEL" else config.max_sor_snv
-        if v.sor is not None and v.sor >= max_sor:
-            reasons.append(f"SOR {v.sor:.2f} >= {max_sor}")
-
-        if config.mask_giab_low_complexity and seq_type == "WGS" and v.low_complexity_flag:
-            reasons.append("Masked GIAB low-complexity / segmental duplication locus")
-
-        if not reasons:
+    if not s1_active:
+        for v in in_scope_variants:
             v.stage_reached = 2
             s1_pass.append(v)
-        else:
-            v.stage_reached = 1
-            v.filter_reasons.extend(reasons)
+        s1_cutoff_desc = "Stage 1 bypassed (step not selected in active pipeline)"
+    else:
+        for v in in_scope_variants:
+            reasons: list[str] = []
+            is_somatic_assay = ctx == AnalysisContext.SOMATIC or v.variant_origin == "Somatic"
 
-    s1_cutoff_desc = (
-        f"Tumor DP≥{somatic_min_dp}, AD≥{min_alt_reads}, VAF≥{somatic_min_vaf}, Norm VAF≤{somatic_max_norm_vaf}, TLOD≥{config.min_tlod}, PoN/F1R2"
-        if ctx == AnalysisContext.SOMATIC
-        else f"DP≥{min_dp} ({seq_type.value}), AD≥{min_alt_reads}, GQ≥{min_gq}, AB Het {config.het_ab_min}-{config.het_ab_max} (Indel {config.indel_ab_min}-{config.indel_ab_max}), MQ≥{config.min_mq}"
-    )
+            if is_somatic_assay:
+                if v.proband_dp is not None and v.proband_dp < somatic_min_dp:
+                    reasons.append(f"Tumor DP {v.proband_dp} < {somatic_min_dp}x ({profile.display_name})")
+                if v.normal_dp is not None and v.normal_dp < profile.min_normal_dp:
+                    reasons.append(f"Normal DP {v.normal_dp} < {profile.min_normal_dp}x")
+                if v.proband_alt_reads is not None and v.proband_alt_reads < min_alt_reads:
+                    reasons.append(f"Alt reads AD {v.proband_alt_reads} < {min_alt_reads}")
+
+                # Somatic callers use TLOD & GERMQ instead of diploid GQ
+                if v.tlod is not None and v.tlod < config.min_tlod:
+                    reasons.append(f"Mutect2 TLOD {v.tlod:.1f} < {config.min_tlod}")
+                if v.germq is not None and v.germq < config.min_germq:
+                    reasons.append(f"Mutect2 GERMQ {v.germq:.1f} < {config.min_germq}")
+
+                vaf = v.tumor_vaf if v.tumor_vaf is not None else v.proband_ab
+                eff_min_vaf = (
+                    profile.somatic_ultradeep_vaf
+                    if (v.proband_dp is not None and v.proband_dp >= profile.somatic_ultradeep_dp and profile.profile_id == "somatic_wes")
+                    else somatic_min_vaf
+                )
+                if vaf is not None and vaf < eff_min_vaf:
+                    reasons.append(f"Tumor VAF {vaf:.3f} < {eff_min_vaf}")
+                if v.normal_vaf is not None and v.normal_vaf > somatic_max_norm_vaf:
+                    reasons.append(f"Normal VAF {v.normal_vaf:.3f} > {somatic_max_norm_vaf}")
+                if config.filter_orientation_artifacts and v.orientation_artifact_flag:
+                    reasons.append("Read-orientation artifact (F1R2/F2R1 or FFPE/8-oxoG)")
+                if config.filter_pon and v.pon_flag:
+                    reasons.append("Panel of Normals (PoN) recurrent artifact")
+            else:
+                if v.proband_dp is not None and v.proband_dp < min_dp:
+                    reasons.append(f"DP {v.proband_dp} < {min_dp}x ({profile.display_name})")
+                if v.proband_alt_reads is not None and v.proband_alt_reads < min_alt_reads:
+                    reasons.append(f"Alt reads AD {v.proband_alt_reads} < {min_alt_reads}")
+                if profile.require_diploid_gq and v.proband_gq is not None and v.proband_gq < min_gq:
+                    reasons.append(f"GQ {v.proband_gq} < {min_gq}")
+
+                ab_lo = config.indel_ab_min if v.variant_type == "INDEL" else config.het_ab_min
+                ab_hi = config.indel_ab_max if v.variant_type == "INDEL" else config.het_ab_max
+                if _is_het(v.proband_gt) and v.proband_ab is not None:
+                    if not (ab_lo <= v.proband_ab <= ab_hi):
+                        reasons.append(f"Het AB {v.proband_ab:.2f} outside [{ab_lo}, {ab_hi}]")
+                elif _is_hom_alt(v.proband_gt) and v.proband_ab is not None:
+                    if v.proband_ab < config.hom_ab_min:
+                        reasons.append(f"Hom AB {v.proband_ab:.2f} < {config.hom_ab_min}")
+
+                if is_trio:
+                    for label, pdp in (("Mother", v.mother_dp), ("Father", v.father_dp)):
+                        if pdp is not None and pdp < min_dp:
+                            reasons.append(f"{label} DP {pdp} < {min_dp}x")
+
+            if v.mq is not None and v.mq < config.min_mq:
+                reasons.append(f"MQ {v.mq:.1f} < {config.min_mq}")
+            max_fs = config.max_fs_indel if v.variant_type == "INDEL" else config.max_fs_snv
+            if v.fs is not None and v.fs >= max_fs:
+                reasons.append(f"FS {v.fs:.1f} >= {max_fs}")
+            max_sor = config.max_sor_indel if v.variant_type == "INDEL" else config.max_sor_snv
+            if v.sor is not None and v.sor >= max_sor:
+                reasons.append(f"SOR {v.sor:.2f} >= {max_sor}")
+
+            if config.mask_giab_low_complexity and seq_type == "WGS" and v.low_complexity_flag:
+                reasons.append("Masked GIAB low-complexity / segmental duplication locus")
+
+            if not reasons:
+                v.stage_reached = 2
+                s1_pass.append(v)
+            else:
+                v.stage_reached = 1
+                v.filter_reasons.extend(reasons)
+
+        s1_cutoff_desc = (
+            f"Tumor DP≥{somatic_min_dp}, AD≥{min_alt_reads}, VAF≥{somatic_min_vaf}, Norm VAF≤{somatic_max_norm_vaf}, TLOD≥{config.min_tlod}, PoN/F1R2"
+            if ctx == AnalysisContext.SOMATIC
+            else f"DP≥{min_dp} ({seq_type.value}), AD≥{min_alt_reads}, GQ≥{min_gq}, AB Het {config.het_ab_min}-{config.het_ab_max} (Indel {config.indel_ab_min}-{config.indel_ab_max}), MQ≥{config.min_mq}"
+        )
+
     funnel.append(
         StageFunnelMetric(
             stage_number=1,
             stage_name=f"Technical QC ({profile.display_name})",
+            stage_enabled=s1_active,
             input_count=in_scope_count,
             retained_count=len(s1_pass),
             filtered_count=in_scope_count - len(s1_pass),
@@ -672,69 +681,81 @@ def run_prioritization_pipeline(
     # ------------------------------------------------------------------
     # STAGE 2: Population Allele Frequency + Founder / Hotspot Whitelists
     # ------------------------------------------------------------------
+    s2_active = config.is_stage_active(2)
     s2_pass: list[VariantCandidate] = []
-    for v in s1_pass:
-        af = v.af_popmax if v.af_popmax is not None else 0.0
-        nhom = v.nhomalt if v.nhomalt is not None else 0
-        gene_u = v.gene.upper()
+    if not s2_active:
+        for v in s1_pass:
+            v.track_dominant_pass = True
+            v.track_recessive_pass = True
+            v.stage_reached = 3
+            s2_pass.append(v)
+        s2_cutoff_desc = "Stage 2 bypassed (step not selected in active pipeline)"
+    else:
+        for v in s1_pass:
+            af = v.af_popmax if v.af_popmax is not None else 0.0
+            nhom = v.nhomalt if v.nhomalt is not None else 0
+            gene_u = v.gene.upper()
 
-        if ctx == AnalysisContext.SOMATIC or v.variant_origin == "Somatic":
-            # Flag CHIP genes
-            if gene_u in CHIP_GENES or (gene_u == "TP53" and (v.tumor_vaf or v.proband_ab or 1.0) < 0.20):
-                v.chip_flag = True
+            if ctx == AnalysisContext.SOMATIC or v.variant_origin == "Somatic":
+                # Flag CHIP genes
+                if gene_u in CHIP_GENES or (gene_u == "TP53" and (v.tumor_vaf or v.proband_ab or 1.0) < 0.20):
+                    v.chip_flag = True
 
-            # Hotspot whitelist protects true somatic drivers from hard AF exclusion
-            is_hotspot = v.somatic_hotspot or bool(v.cosmic_id) or bool(v.oncokb_level) or _is_tert_promoter_driver(v)
-            has_matched_normal = v.normal_vaf is not None or any(sg.role == "normal" for sg in v.genotypes.values())
-            af_to_check = (v.non_cancer_af_popmax if v.non_cancer_af_popmax is not None else af) if not has_matched_normal else af
-            af_limit = config.somatic_germline_af_exclude if has_matched_normal else config.somatic_tumor_only_af_exclude
+                # Hotspot whitelist protects true somatic drivers from hard AF exclusion
+                is_hotspot = v.somatic_hotspot or bool(v.cosmic_id) or bool(v.oncokb_level) or _is_tert_promoter_driver(v)
+                has_matched_normal = v.normal_vaf is not None or any(sg.role == "normal" for sg in v.genotypes.values())
+                af_to_check = (v.non_cancer_af_popmax if v.non_cancer_af_popmax is not None else af) if not has_matched_normal else af
+                af_limit = config.somatic_germline_af_exclude if has_matched_normal else config.somatic_tumor_only_af_exclude
 
-            if (config.enable_hotspot_whitelist and is_hotspot) or (af_to_check < af_limit):
-                v.track_dominant_pass = af_to_check < config.dom_af_popmax
-                v.track_recessive_pass = True
+                if (config.enable_hotspot_whitelist and is_hotspot) or (af_to_check < af_limit):
+                    v.track_dominant_pass = af_to_check < config.dom_af_popmax
+                    v.track_recessive_pass = True
+                    v.stage_reached = 3
+                    s2_pass.append(v)
+                else:
+                    v.filter_reasons.append(
+                        f"Somatic Tier IV germline polymorphism excluded (AF={af_to_check:.5f} >= {af_limit})"
+                    )
+                continue
+
+            # Germline founder / hypomorphic whitelist rescue (e.g. CFTR, HFE, GJB2 + ClinVar P/LP)
+            is_clinvar_plp = bool(v.clinvar_sig and "pathogenic" in v.clinvar_sig.lower() and "benign" not in v.clinvar_sig.lower())
+            if config.enable_founder_rescue and (gene_u in FOUNDER_HYPOMORPHIC_GENES or is_clinvar_plp) and af <= 0.05:
+                v.founder_whitelist_rescue = True
+
+            # Whiffin faf95 support for dominant filtering
+            dom_af_metric = v.faf95 if v.faf95 is not None else af
+            dom_limit = config.rec_af_popmax if (config.relaxed_af_for_target_genes and v.gene_of_interest_match) else config.dom_af_popmax
+            dom_ok = (dom_af_metric < dom_limit) and (nhom <= config.dom_nhomalt_max or (config.relaxed_af_for_target_genes and v.gene_of_interest_match))
+            rec_ok = (af < config.rec_af_popmax) and (nhom <= profile.rec_nhomalt_max)
+
+            v.track_dominant_pass = dom_ok
+            v.track_recessive_pass = rec_ok or v.founder_whitelist_rescue
+
+            if dom_ok or rec_ok or v.founder_whitelist_rescue:
                 v.stage_reached = 3
                 s2_pass.append(v)
             else:
                 v.filter_reasons.append(
-                    f"Somatic Tier IV germline polymorphism excluded (AF={af_to_check:.5f} >= {af_limit})"
+                    f"AF_popmax={af:.5f}, nhomalt={nhom} fails Dom (<{dom_limit}) & Rec (<{config.rec_af_popmax}, nhom≤{profile.rec_nhomalt_max})"
                 )
-            continue
 
-        # Germline founder / hypomorphic whitelist rescue (e.g. CFTR, HFE, GJB2 + ClinVar P/LP)
-        is_clinvar_plp = bool(v.clinvar_sig and "pathogenic" in v.clinvar_sig.lower() and "benign" not in v.clinvar_sig.lower())
-        if config.enable_founder_rescue and (gene_u in FOUNDER_HYPOMORPHIC_GENES or is_clinvar_plp) and af <= 0.05:
-            v.founder_whitelist_rescue = True
-
-        # Whiffin faf95 support for dominant filtering
-        dom_af_metric = v.faf95 if v.faf95 is not None else af
-        dom_limit = config.rec_af_popmax if (config.relaxed_af_for_target_genes and v.gene_of_interest_match) else config.dom_af_popmax
-        dom_ok = (dom_af_metric < dom_limit) and (nhom <= config.dom_nhomalt_max or (config.relaxed_af_for_target_genes and v.gene_of_interest_match))
-        rec_ok = (af < config.rec_af_popmax) and (nhom <= profile.rec_nhomalt_max)
-
-        v.track_dominant_pass = dom_ok
-        v.track_recessive_pass = rec_ok or v.founder_whitelist_rescue
-
-        if dom_ok or rec_ok or v.founder_whitelist_rescue:
-            v.stage_reached = 3
-            s2_pass.append(v)
-        else:
-            v.filter_reasons.append(
-                f"AF_popmax={af:.5f}, nhomalt={nhom} fails Dom (<{dom_limit}) & Rec (<{config.rec_af_popmax}, nhom≤{profile.rec_nhomalt_max})"
-            )
+        s2_cutoff_desc = (
+            f"Somatic: Paired AF<{config.somatic_germline_af_exclude}, Tumor-Only non-cancer<{config.somatic_tumor_only_af_exclude} + Hotspot/CHIP"
+            if ctx == AnalysisContext.SOMATIC
+            else f"Dom AF/faf95<{config.dom_af_popmax} | Rec AF<{config.rec_af_popmax}, nhom≤{profile.rec_nhomalt_max} + Founder Rescue"
+        )
 
     funnel.append(
         StageFunnelMetric(
             stage_number=2,
             stage_name="Population AF (gnomAD v4.1 + Whitelists)",
+            stage_enabled=s2_active,
             input_count=len(s1_pass),
             retained_count=len(s2_pass),
             filtered_count=len(s1_pass) - len(s2_pass),
             retention_pct=round((len(s2_pass) / len(s1_pass) * 100) if s1_pass else 0.0, 1),
-            cutoff_summary=(
-                f"Somatic: Paired AF<{config.somatic_germline_af_exclude}, Tumor-Only non-cancer<{config.somatic_tumor_only_af_exclude} + Hotspot/CHIP"
-                if ctx == AnalysisContext.SOMATIC
-                else f"Dom AF/faf95<{config.dom_af_popmax} | Rec AF<{config.rec_af_popmax}, nhom≤{profile.rec_nhomalt_max} + Founder Rescue"
-            ),
+            cutoff_summary=s2_cutoff_desc,
             primary_tools="slivar, gnomAD v4.1 (genomes + exomes)",
         )
     )
@@ -742,47 +763,57 @@ def run_prioritization_pipeline(
     # ------------------------------------------------------------------
     # STAGE 3: Transcript Consequence (MANE) & Evolutionary Conservation
     # ------------------------------------------------------------------
+    s3_active = config.is_stage_active(3)
     s3_pass: list[VariantCandidate] = []
-    for v in s2_pass:
-        cons_tokens = set(re.split(r"[&,;]+", v.consequence))
-        coding_hit = (v.impact in {"HIGH", "MODERATE"}) or bool(cons_tokens & (HIGH_IMPACT_SO | MODERATE_IMPACT_SO))
-        splice_rescue = v.spliceai_max is not None and v.spliceai_max >= config.spliceai_sensitivity
-
-        if seq_type == "WGS":
-            conserved_noncoding = (
-                (v.phylop100 is not None and v.phylop100 > config.noncoding_phylop_min)
-                or (v.gerp_rs is not None and v.gerp_rs > config.noncoding_gerp_min)
-                or (v.gnocchi_score is not None and v.gnocchi_score >= 3.0)
-            )
-            somatic_noncoding_driver = ctx == AnalysisContext.SOMATIC and (
-                _is_tert_promoter_driver(v) or v.somatic_hotspot or bool(v.cosmic_id)
-            )
-            passes_s3 = coding_hit or splice_rescue or conserved_noncoding or somatic_noncoding_driver
-        else:
-            # WES focuses on coding + near-splice/SpliceAI
-            passes_s3 = coding_hit or splice_rescue
-
-        if passes_s3:
+    if not s3_active:
+        for v in s2_pass:
             v.stage_reached = 4
             s3_pass.append(v)
-        else:
-            v.filter_reasons.append(
-                f"Low impact ({v.impact}/{v.consequence}) without MANE coding, SpliceAI≥{config.spliceai_sensitivity}, or WGS PhyloP>{config.noncoding_phylop_min}"
-            )
+        s3_cutoff_desc = "Stage 3 bypassed (step not selected in active pipeline)"
+    else:
+        for v in s2_pass:
+            cons_tokens = set(re.split(r"[&,;]+", v.consequence))
+            coding_hit = (v.impact in {"HIGH", "MODERATE"}) or bool(cons_tokens & (HIGH_IMPACT_SO | MODERATE_IMPACT_SO))
+            splice_rescue = v.spliceai_max is not None and v.spliceai_max >= config.spliceai_sensitivity
+
+            if seq_type == "WGS":
+                conserved_noncoding = config.enable_conservation_filter and (
+                    (v.phylop100 is not None and v.phylop100 > config.noncoding_phylop_min)
+                    or (v.gerp_rs is not None and v.gerp_rs > config.noncoding_gerp_min)
+                    or (v.gnocchi_score is not None and v.gnocchi_score >= 3.0)
+                )
+                somatic_noncoding_driver = ctx == AnalysisContext.SOMATIC and (
+                    _is_tert_promoter_driver(v) or v.somatic_hotspot or bool(v.cosmic_id)
+                )
+                passes_s3 = coding_hit or splice_rescue or conserved_noncoding or somatic_noncoding_driver
+            else:
+                # WES focuses on coding + near-splice/SpliceAI
+                passes_s3 = coding_hit or splice_rescue
+
+            if passes_s3:
+                v.stage_reached = 4
+                s3_pass.append(v)
+            else:
+                v.filter_reasons.append(
+                    f"Low impact ({v.impact}/{v.consequence}) without MANE coding, SpliceAI≥{config.spliceai_sensitivity}, or WGS PhyloP>{config.noncoding_phylop_min}"
+                )
+
+        s3_cutoff_desc = (
+            f"MANE Select/Plus Clinical; HIGH/MODERATE; Non-coding PhyloP>{config.noncoding_phylop_min} / TERT promoter"
+            if seq_type == "WGS"
+            else "MANE Select/Plus Clinical; HIGH/MODERATE SO + SpliceAI near-splice rescue"
+        )
 
     funnel.append(
         StageFunnelMetric(
             stage_number=3,
             stage_name="MANE Transcript & Conservation",
+            stage_enabled=s3_active,
             input_count=len(s2_pass),
             retained_count=len(s3_pass),
             filtered_count=len(s2_pass) - len(s3_pass),
             retention_pct=round((len(s3_pass) / len(s2_pass) * 100) if s2_pass else 0.0, 1),
-            cutoff_summary=(
-                f"MANE Select/Plus Clinical; HIGH/MODERATE; Non-coding PhyloP>{config.noncoding_phylop_min} / TERT promoter"
-                if seq_type == "WGS"
-                else "MANE Select/Plus Clinical; HIGH/MODERATE SO + SpliceAI near-splice rescue"
-            ),
+            cutoff_summary=s3_cutoff_desc,
             primary_tools="Ensembl VEP (--mane), bcftools +split-vep, PhyloP100way",
         )
     )
@@ -790,50 +821,64 @@ def run_prioritization_pipeline(
     # ------------------------------------------------------------------
     # STAGE 4: ClinGen-Calibrated In Silico, SpliceAI & gnomAD v4.1 Constraint
     # ------------------------------------------------------------------
+    s4_active = config.is_stage_active(4)
     s4_pass: list[VariantCandidate] = []
-    for v in s3_pass:
-        if v.is_lof or v.somatic_hotspot or v.oncokb_level or _is_tert_promoter_driver(v):
+    if not s4_active or not config.enable_insilico_filter:
+        for v in s3_pass:
             v.stage_reached = 5
             s4_pass.append(v)
-            continue
+        s4_cutoff_desc = (
+            "Stage 4 bypassed (step not selected in active pipeline)"
+            if not s4_active
+            else "In-silico metric filter disabled; all Stage 3 candidates retained"
+        )
+    else:
+        for v in s3_pass:
+            if v.is_lof or v.somatic_hotspot or v.oncokb_level or _is_tert_promoter_driver(v):
+                v.stage_reached = 5
+                s4_pass.append(v)
+                continue
 
-        splice_thresh = config.spliceai_strict if (seq_type == "WGS" and v.impact == "MODIFIER" and not v.gene_of_interest_match and (v.phylop100 or 0) <= config.noncoding_phylop_min) else config.spliceai_sensitivity
-        splice_hit = v.spliceai_max is not None and v.spliceai_max >= splice_thresh
-        missense_hit = (
-            (v.revel is not None and v.revel >= config.revel_supporting)
-            or (v.alphamissense is not None and v.alphamissense >= config.alphamissense_min)
-            or (v.cadd is not None and v.cadd >= config.cadd_min)
-        )
-        clinvar_rescue = bool(v.clinvar_sig and "pathogenic" in v.clinvar_sig.lower() and "benign" not in v.clinvar_sig.lower())
-        target_rescue = v.gene_of_interest_match and (
-            (v.revel is not None and v.revel >= 0.50)
-            or (v.cadd is not None and v.cadd >= 15.0)
-            or splice_hit
-        )
-        # Somatic variants (including VUS/Tier III) are never discarded solely by germline constraint/missense predictors
-        somatic_keep = ctx == AnalysisContext.SOMATIC or v.variant_origin == "Somatic"
-        wgs_noncoding_conserved = seq_type == "WGS" and v.impact == "MODIFIER" and (
-            (v.phylop100 is not None and v.phylop100 > config.noncoding_phylop_min)
-            or (v.gnocchi_score is not None and v.gnocchi_score >= 3.0)
-        )
-
-        if missense_hit or splice_hit or clinvar_rescue or target_rescue or somatic_keep or wgs_noncoding_conserved:
-            v.stage_reached = 5
-            s4_pass.append(v)
-        else:
-            v.filter_reasons.append(
-                f"In silico below ClinGen thresholds (REVEL={v.revel}, AM={v.alphamissense}, CADD={v.cadd}, SpliceAI={v.spliceai_max})"
+            splice_thresh = config.spliceai_strict if (seq_type == "WGS" and v.impact == "MODIFIER" and not v.gene_of_interest_match and (v.phylop100 or 0) <= config.noncoding_phylop_min) else config.spliceai_sensitivity
+            splice_hit = v.spliceai_max is not None and v.spliceai_max >= splice_thresh
+            missense_hit = (
+                (v.revel is not None and v.revel >= config.revel_supporting)
+                or (v.alphamissense is not None and v.alphamissense >= config.alphamissense_min)
+                or (v.cadd is not None and v.cadd >= config.cadd_min)
             )
+            clinvar_rescue = bool(v.clinvar_sig and "pathogenic" in v.clinvar_sig.lower() and "benign" not in v.clinvar_sig.lower())
+            target_rescue = v.gene_of_interest_match and (
+                (v.revel is not None and v.revel >= 0.50)
+                or (v.cadd is not None and v.cadd >= 15.0)
+                or splice_hit
+            )
+            # Somatic variants (including VUS/Tier III) are never discarded solely by germline constraint/missense predictors
+            somatic_keep = ctx == AnalysisContext.SOMATIC or v.variant_origin == "Somatic"
+            wgs_noncoding_conserved = seq_type == "WGS" and v.impact == "MODIFIER" and (
+                (v.phylop100 is not None and v.phylop100 > config.noncoding_phylop_min)
+                or (v.gnocchi_score is not None and v.gnocchi_score >= 3.0)
+            )
+
+            if missense_hit or splice_hit or clinvar_rescue or target_rescue or somatic_keep or wgs_noncoding_conserved:
+                v.stage_reached = 5
+                s4_pass.append(v)
+            else:
+                v.filter_reasons.append(
+                    f"In silico below ClinGen thresholds (REVEL={v.revel}, AM={v.alphamissense}, CADD={v.cadd}, SpliceAI={v.spliceai_max})"
+                )
+
+        s4_cutoff_desc = f"REVEL≥{config.revel_supporting} | AM SVI≥{config.alphamissense_svi_supporting} (nat≥{config.alphamissense_min}) | SpliceAI≥{config.spliceai_sensitivity} | LOEUF<{config.loeuf_max} (AD only)"
 
     funnel.append(
         StageFunnelMetric(
             stage_number=4,
             stage_name="In Silico, SpliceAI & v4.1 Constraint",
+            stage_enabled=s4_active,
             input_count=len(s3_pass),
             retained_count=len(s4_pass),
             filtered_count=len(s3_pass) - len(s4_pass),
             retention_pct=round((len(s4_pass) / len(s3_pass) * 100) if s3_pass else 0.0, 1),
-            cutoff_summary=f"REVEL≥{config.revel_supporting} | AM SVI≥{config.alphamissense_svi_supporting} (nat≥{config.alphamissense_min}) | SpliceAI≥{config.spliceai_sensitivity} | LOEUF<{config.loeuf_max} (AD only)",
+            cutoff_summary=s4_cutoff_desc,
             primary_tools="REVEL, AlphaMissense, SpliceAI, LOFTEE, gnomAD v4.1",
         )
     )
@@ -841,157 +886,180 @@ def run_prioritization_pipeline(
     # ------------------------------------------------------------------
     # STAGE 5: Inheritance / Phasing (Germline) & Clonal CCF / LOH (Somatic)
     # ------------------------------------------------------------------
+    s5_active = config.is_stage_active(5)
     s5_pass: list[VariantCandidate] = []
-    gene_hets_s4: dict[str, list[VariantCandidate]] = defaultdict(list)
-    for v in s4_pass:
-        if ctx == AnalysisContext.GERMLINE and _is_het(v.proband_gt) and v.track_recessive_pass:
-            gene_hets_s4[v.gene.upper()].append(v)
-
-    comphet_genes: set[str] = set()
-    if is_trio:
-        for gene_k, hets in gene_hets_s4.items():
-            has_mat_only = any(_is_het(h.mother_gt) and _is_hom_ref(h.father_gt) for h in hets)
-            has_pat_only = any(_is_hom_ref(h.mother_gt) and _is_het(h.father_gt) for h in hets)
-            if has_mat_only and has_pat_only:
-                comphet_genes.add(gene_k)
-
-    potential_comphet_genes = {g for g, hets in gene_hets_s4.items() if len(hets) >= 2}
-
-    for v in s4_pass:
-        if ctx == AnalysisContext.SOMATIC or v.variant_origin == "Somatic":
-            vaf = v.tumor_vaf if v.tumor_vaf is not None else v.proband_ab
-            # Estimate Cancer Cell Fraction (CCF) under diploid tumor purity model: VAF = (purity * CCF) / 2
-            purity = config.estimated_tumor_purity
-            if vaf is not None:
-                est_ccf = min(1.0, round((2.0 * vaf) / max(purity, 0.1), 2))
-                v.ccf_estimate = est_ccf
-                v.clonality_label = "Clonal (Truncal)" if est_ccf >= 0.75 else "Subclonal"
-            if (vaf is not None and vaf >= 0.60 and v.gene.upper() in TSG_CANCER_GENES) or v.loh_flag:
-                v.loh_flag = True
-
-            has_matched_normal = v.normal_vaf is not None or any(sg.role == "normal" for sg in v.genotypes.values())
-            if has_matched_normal:
-                tag = "SOMATIC_PAIRED_CLONAL" if (v.clonality_label == "Clonal (Truncal)") else "SOMATIC_PAIRED_SUBCLONAL"
+    if not s5_active:
+        for v in s4_pass:
+            if ctx == AnalysisContext.SOMATIC or v.variant_origin == "Somatic":
+                v.primary_inheritance = "SOMATIC_UNFILTERED"
+                v.inheritance_tracks = ["SOMATIC_UNFILTERED"]
             else:
-                tag = "SOMATIC_TUMOR_ONLY"
-
-            v.inheritance_tracks = [tag]
-            v.primary_inheritance = tag
-            notes_parts = []
-            if vaf is not None:
-                notes_parts.append(f"VAF={vaf:.2f}")
-            if v.ccf_estimate is not None:
-                notes_parts.append(f"CCF≈{v.ccf_estimate:.2f} ({v.clonality_label})")
-            if v.loh_flag:
-                notes_parts.append("2-Hit TSG LOH")
-            if v.chip_flag:
-                notes_parts.append("CHIP warning")
-            if v.hereditary_germline_flag:
-                notes_parts.append("Orthogonal normal check (Germline VAF ~0.5)")
-            v.phasing_note = " | ".join(notes_parts) if notes_parts else None
+                v.primary_inheritance = "UNFILTERED_STAGE5"
+                v.inheritance_tracks = ["UNFILTERED_STAGE5"]
             v.stage_reached = 6
             s5_pass.append(v)
-            continue
+        s5_cutoff_desc = "Stage 5 bypassed (step not selected in active pipeline)"
+    else:
+        gene_hets_s4: dict[str, list[VariantCandidate]] = defaultdict(list)
+        for v in s4_pass:
+            if ctx == AnalysisContext.GERMLINE and _is_het(v.proband_gt) and v.track_recessive_pass:
+                gene_hets_s4[v.gene.upper()].append(v)
 
+        comphet_genes: set[str] = set()
         if is_trio:
-            tracks: list[str] = []
-            if (
-                _is_het(v.proband_gt)
-                and _is_hom_ref(v.mother_gt)
-                and _is_hom_ref(v.father_gt)
-                and v.track_dominant_pass
-            ):
-                mat_ab_ok = v.mother_ab is None or v.mother_ab <= config.parent_ref_ab_max
-                pat_ab_ok = v.father_ab is None or v.father_ab <= config.parent_ref_ab_max
-                mat_ad_ok = v.mother_alt_reads is None or v.mother_alt_reads <= config.parent_max_alt_reads
-                pat_ad_ok = v.father_alt_reads is None or v.father_alt_reads <= config.parent_max_alt_reads
-                if mat_ab_ok and pat_ab_ok and mat_ad_ok and pat_ad_ok:
-                    tracks.append("X_LINKED_DENOVO" if _is_chr_x(v.chrom) else "DE_NOVO")
+            for gene_k, hets in gene_hets_s4.items():
+                has_mat_only = any(_is_het(h.mother_gt) and _is_hom_ref(h.father_gt) for h in hets)
+                has_pat_only = any(_is_hom_ref(h.mother_gt) and _is_het(h.father_gt) for h in hets)
+                if has_mat_only and has_pat_only:
+                    comphet_genes.add(gene_k)
+
+        potential_comphet_genes = {g for g, hets in gene_hets_s4.items() if len(hets) >= 2}
+
+        for v in s4_pass:
+            if ctx == AnalysisContext.SOMATIC or v.variant_origin == "Somatic":
+                vaf = v.tumor_vaf if v.tumor_vaf is not None else v.proband_ab
+                # Estimate Cancer Cell Fraction (CCF) under diploid tumor purity model: VAF = (purity * CCF) / 2
+                purity = config.estimated_tumor_purity
+                if vaf is not None:
+                    est_ccf = min(1.0, round((2.0 * vaf) / max(purity, 0.1), 2))
+                    v.ccf_estimate = est_ccf
+                    v.clonality_label = "Clonal (Truncal)" if est_ccf >= 0.75 else "Subclonal"
+                if (vaf is not None and vaf >= 0.60 and v.gene.upper() in TSG_CANCER_GENES) or v.loh_flag:
+                    v.loh_flag = True
+
+                has_matched_normal = v.normal_vaf is not None or any(sg.role == "normal" for sg in v.genotypes.values())
+                if has_matched_normal:
+                    tag = "SOMATIC_PAIRED_CLONAL" if (v.clonality_label == "Clonal (Truncal)") else "SOMATIC_PAIRED_SUBCLONAL"
                 else:
-                    v.filter_reasons.append(
-                        f"Parental mosaic/artifact (Mat AB={v.mother_ab}/AD={v.mother_alt_reads}, Pat AB={v.father_ab}/AD={v.father_alt_reads}; limit AB≤{config.parent_ref_ab_max}, AD≤{config.parent_max_alt_reads})"
+                    tag = "SOMATIC_TUMOR_ONLY"
+
+                v.inheritance_tracks = [tag]
+                v.primary_inheritance = tag
+                notes_parts = []
+                if vaf is not None:
+                    notes_parts.append(f"VAF={vaf:.2f}")
+                if v.ccf_estimate is not None:
+                    notes_parts.append(f"CCF≈{v.ccf_estimate:.2f} ({v.clonality_label})")
+                if v.loh_flag:
+                    notes_parts.append("2-Hit TSG LOH")
+                if v.chip_flag:
+                    notes_parts.append("CHIP warning")
+                if v.hereditary_germline_flag:
+                    notes_parts.append("Orthogonal normal check (Germline VAF ~0.5)")
+                v.phasing_note = " | ".join(notes_parts) if notes_parts else None
+                v.stage_reached = 6
+                s5_pass.append(v)
+                continue
+
+            if is_trio:
+                tracks: list[str] = []
+                if (
+                    _is_het(v.proband_gt)
+                    and _is_hom_ref(v.mother_gt)
+                    and _is_hom_ref(v.father_gt)
+                    and v.track_dominant_pass
+                ):
+                    mat_ab_ok = v.mother_ab is None or v.mother_ab <= config.parent_ref_ab_max
+                    pat_ab_ok = v.father_ab is None or v.father_ab <= config.parent_ref_ab_max
+                    mat_ad_ok = v.mother_alt_reads is None or v.mother_alt_reads <= config.parent_max_alt_reads
+                    pat_ad_ok = v.father_alt_reads is None or v.father_alt_reads <= config.parent_max_alt_reads
+                    if mat_ab_ok and pat_ab_ok and mat_ad_ok and pat_ad_ok:
+                        tracks.append("X_LINKED_DENOVO" if _is_chr_x(v.chrom) else "DE_NOVO")
+                    else:
+                        v.filter_reasons.append(
+                            f"Parental mosaic/artifact (Mat AB={v.mother_ab}/AD={v.mother_alt_reads}, Pat AB={v.father_ab}/AD={v.father_alt_reads}; limit AB≤{config.parent_ref_ab_max}, AD≤{config.parent_max_alt_reads})"
+                        )
+
+                if (
+                    _is_hom_alt(v.proband_gt)
+                    and _is_het(v.mother_gt)
+                    and _is_het(v.father_gt)
+                    and v.track_recessive_pass
+                    and not _is_chr_x(v.chrom)
+                ):
+                    tracks.append("AR_HOM")
+
+                if (
+                    v.gene.upper() in comphet_genes
+                    and _is_het(v.proband_gt)
+                    and v.track_recessive_pass
+                    and (
+                        (_is_het(v.mother_gt) and _is_hom_ref(v.father_gt))
+                        or (_is_hom_ref(v.mother_gt) and _is_het(v.father_gt))
+                    )
+                ):
+                    tracks.append("AR_COMP_HET")
+                    v.phasing_note = (
+                        "Trans phased via Trio (Maternal)" if _is_het(v.mother_gt) else "Trans phased via Trio (Paternal)"
                     )
 
-            if (
-                _is_hom_alt(v.proband_gt)
-                and _is_het(v.mother_gt)
-                and _is_het(v.father_gt)
-                and v.track_recessive_pass
-                and not _is_chr_x(v.chrom)
-            ):
-                tracks.append("AR_HOM")
+                if (
+                    _is_chr_x(v.chrom)
+                    and _is_hom_alt(v.proband_gt)
+                    and _is_het(v.mother_gt)
+                    and _is_hom_ref(v.father_gt)
+                    and v.track_recessive_pass
+                ):
+                    tracks.append("X_LINKED_REC")
 
-            if (
-                v.gene.upper() in comphet_genes
-                and _is_het(v.proband_gt)
-                and v.track_recessive_pass
-                and (
-                    (_is_het(v.mother_gt) and _is_hom_ref(v.father_gt))
-                    or (_is_hom_ref(v.mother_gt) and _is_het(v.father_gt))
-                )
-            ):
-                tracks.append("AR_COMP_HET")
-                v.phasing_note = (
-                    "Trans phased via Trio (Maternal)" if _is_het(v.mother_gt) else "Trans phased via Trio (Paternal)"
-                )
-
-            if (
-                _is_chr_x(v.chrom)
-                and _is_hom_alt(v.proband_gt)
-                and _is_het(v.mother_gt)
-                and _is_hom_ref(v.father_gt)
-                and v.track_recessive_pass
-            ):
-                tracks.append("X_LINKED_REC")
-
-            if tracks:
-                v.inheritance_tracks = tracks
-                v.primary_inheritance = tracks[0]
-                v.stage_reached = 6
-                s5_pass.append(v)
-            elif not any("Parental mosaic" in r for r in v.filter_reasons):
-                v.filter_reasons.append(
-                    f"Does not segregate as De Novo, AR Hom, AR Comp-Het (trans), or X-Linked (GTs: P={v.proband_gt}, M={v.mother_gt}, F={v.father_gt})"
-                )
-        else:
-            tracks = []
-            af = v.af_popmax if v.af_popmax is not None else 0.0
-            ac = v.ac_gnomad if v.ac_gnomad is not None else 0
-
-            ultra_rare = (af < config.singleton_dom_af_max and ac <= config.singleton_dom_ac_max) or (
-                config.relaxed_af_for_target_genes and v.gene_of_interest_match and v.track_dominant_pass
-            )
-            dom_gene_context = (
-                v.constrained_gene
-                or (v.gene.upper() in KNOWN_AD_GENES)
-                or (v.gene.upper() in TSG_CANCER_GENES)
-                or (v.omim_inheritance is not None and "AD" in v.omim_inheritance.upper())
-                or v.gene_of_interest_match
-                or (v.clinvar_sig is not None and "pathogenic" in v.clinvar_sig.lower())
-            )
-            if _is_het(v.proband_gt) and ultra_rare and dom_gene_context:
-                tracks.append("SINGLETON_DOM_PROXY")
-
-            if _is_hom_alt(v.proband_gt) and v.track_recessive_pass:
-                tracks.append("X_LINKED_HEMI" if _is_chr_x(v.chrom) else "SINGLETON_HOM_REC")
-
-            if v.gene.upper() in potential_comphet_genes and _is_het(v.proband_gt) and v.track_recessive_pass:
-                tracks.append("SINGLETON_POTENTIAL_COMP_HET")
-                v.phasing_note = (
-                    "Unphased (WGS WhatsHap intronic phase blocks)"
-                    if seq_type == "WGS"
-                    else "Unphased (WES exon-limited ≤300bp; run WhatsHap/parents)"
-                )
-
-            if tracks:
-                v.inheritance_tracks = tracks
-                v.primary_inheritance = tracks[0]
-                v.stage_reached = 6
-                s5_pass.append(v)
+                if tracks:
+                    v.inheritance_tracks = tracks
+                    v.primary_inheritance = tracks[0]
+                    v.stage_reached = 6
+                    s5_pass.append(v)
+                elif not any("Parental mosaic" in r for r in v.filter_reasons):
+                    v.filter_reasons.append(
+                        f"Does not segregate as De Novo, AR Hom, AR Comp-Het (trans), or X-Linked (GTs: P={v.proband_gt}, M={v.mother_gt}, F={v.father_gt})"
+                    )
             else:
-                v.filter_reasons.append(
-                    f"Singleton inheritance filter: not ultra-rare Dom proxy (AF={af:.6f}, AC={ac}), Hom/Hemi, or ≥2-het gene"
+                tracks = []
+                af = v.af_popmax if v.af_popmax is not None else 0.0
+                ac = v.ac_gnomad if v.ac_gnomad is not None else 0
+
+                ultra_rare = (af < config.singleton_dom_af_max and ac <= config.singleton_dom_ac_max) or (
+                    config.relaxed_af_for_target_genes and v.gene_of_interest_match and v.track_dominant_pass
                 )
+                dom_gene_context = (
+                    v.constrained_gene
+                    or (v.gene.upper() in KNOWN_AD_GENES)
+                    or (v.gene.upper() in TSG_CANCER_GENES)
+                    or (v.omim_inheritance is not None and "AD" in v.omim_inheritance.upper())
+                    or v.gene_of_interest_match
+                    or (v.clinvar_sig is not None and "pathogenic" in v.clinvar_sig.lower())
+                )
+                if _is_het(v.proband_gt) and ultra_rare and dom_gene_context:
+                    tracks.append("SINGLETON_DOM_PROXY")
+
+                if _is_hom_alt(v.proband_gt) and v.track_recessive_pass:
+                    tracks.append("X_LINKED_HEMI" if _is_chr_x(v.chrom) else "SINGLETON_HOM_REC")
+
+                if v.gene.upper() in potential_comphet_genes and _is_het(v.proband_gt) and v.track_recessive_pass:
+                    tracks.append("SINGLETON_POTENTIAL_COMP_HET")
+                    v.phasing_note = (
+                        "Unphased (WGS WhatsHap intronic phase blocks)"
+                        if seq_type == "WGS"
+                        else "Unphased (WES exon-limited ≤300bp; run WhatsHap/parents)"
+                    )
+
+                if tracks:
+                    v.inheritance_tracks = tracks
+                    v.primary_inheritance = tracks[0]
+                    v.stage_reached = 6
+                    s5_pass.append(v)
+                else:
+                    v.filter_reasons.append(
+                        f"Singleton inheritance filter: not ultra-rare Dom proxy (AF={af:.6f}, AC={ac}), Hom/Hemi, or ≥2-het gene"
+                    )
+
+        s5_cutoff_desc = (
+            "Matched Normal subtraction; CCF (clonal vs subclonal); Knudson 2-hit TSG LOH; Tumor-only hereditary flag"
+            if ctx == AnalysisContext.SOMATIC
+            else (
+                f"Trio De Novo (Parent AB≤{config.parent_ref_ab_max}, AD≤{config.parent_max_alt_reads}), AR Hom, Trans Comp-Het, X-Linked"
+                if is_trio
+                else f"Singleton Dom Proxy (AF<{config.singleton_dom_af_max}), Hom/Hemi, Comp-Het ({'WGS multi-kb' if seq_type=='WGS' else 'WES exon'} WhatsHap)"
+            )
+        )
 
     funnel.append(
         StageFunnelMetric(
@@ -1001,19 +1069,12 @@ def run_prioritization_pipeline(
                 if ctx == AnalysisContext.SOMATIC
                 else ("5A: Trio Segregation Engine" if is_trio else "5B: Singleton Zygosity & Phasing")
             ),
+            stage_enabled=s5_active,
             input_count=len(s4_pass),
             retained_count=len(s5_pass),
             filtered_count=len(s4_pass) - len(s5_pass),
             retention_pct=round((len(s5_pass) / len(s4_pass) * 100) if s4_pass else 0.0, 1),
-            cutoff_summary=(
-                "Matched Normal subtraction; CCF (clonal vs subclonal); Knudson 2-hit TSG LOH; Tumor-only hereditary flag"
-                if ctx == AnalysisContext.SOMATIC
-                else (
-                    f"Trio De Novo (Parent AB≤{config.parent_ref_ab_max}, AD≤{config.parent_max_alt_reads}), AR Hom, Trans Comp-Het, X-Linked"
-                    if is_trio
-                    else f"Singleton Dom Proxy (AF<{config.singleton_dom_af_max}), Hom/Hemi, Comp-Het ({'WGS multi-kb' if seq_type=='WGS' else 'WES exon'} WhatsHap)"
-                )
-            ),
+            cutoff_summary=s5_cutoff_desc,
             primary_tools="Tumor-Normal + CCF/LOH" if ctx == AnalysisContext.SOMATIC else ("slivar (.PED)" if is_trio else "slivar + WhatsHap"),
         )
     )
@@ -1021,25 +1082,28 @@ def run_prioritization_pipeline(
     # ------------------------------------------------------------------
     # STAGE 8 PRE-ENRICHMENT (DROP RNA-seq)
     # ------------------------------------------------------------------
-    for v in s5_pass:
-        rna = rna_map.get(v.gene.upper())
-        if rna:
-            v.rna_z_score = rna.get("z_score")
-            v.rna_dpsi = rna.get("dpsi")
-            v.rna_fdr = rna.get("fdr")
-            fdr_ok = v.rna_fdr is not None and v.rna_fdr < config.rna_fdr_max
-            z_ok = v.rna_z_score is not None and abs(v.rna_z_score) > config.rna_z_min
-            dpsi_ok = v.rna_dpsi is not None and abs(v.rna_dpsi) >= config.rna_dpsi_min
-            if fdr_ok and (z_ok or dpsi_ok):
-                v.ps3_upgraded = True
-                if (z_ok and dpsi_ok) or (v.rna_dpsi is not None and abs(v.rna_dpsi) >= 0.40):
-                    v.ps3_strength = "PS3_Strong"
-                else:
-                    v.ps3_strength = "PS3_Moderate"
+    s8_active = config.is_stage_active(8)
+    if s8_active and config.enable_rna_validation:
+        for v in s5_pass:
+            rna = rna_map.get(v.gene.upper())
+            if rna:
+                v.rna_z_score = rna.get("z_score")
+                v.rna_dpsi = rna.get("dpsi")
+                v.rna_fdr = rna.get("fdr")
+                fdr_ok = v.rna_fdr is not None and v.rna_fdr < config.rna_fdr_max
+                z_ok = v.rna_z_score is not None and abs(v.rna_z_score) > config.rna_z_min
+                dpsi_ok = v.rna_dpsi is not None and abs(v.rna_dpsi) >= config.rna_dpsi_min
+                if fdr_ok and (z_ok or dpsi_ok):
+                    v.ps3_upgraded = True
+                    if (z_ok and dpsi_ok) or (v.rna_dpsi is not None and abs(v.rna_dpsi) >= 0.40):
+                        v.ps3_strength = "PS3_Strong"
+                    else:
+                        v.ps3_strength = "PS3_Moderate"
 
     # ------------------------------------------------------------------
     # STAGE 6: Phenotype / Biomarker Ranking + ClinGen ACMG / Dual-Axis Somatic Tier I-IV
     # ------------------------------------------------------------------
+    s6_active = config.is_stage_active(6)
     s6_pass: list[VariantCandidate] = []
     for v in s5_pass:
         exo, matched_hpos = _compute_exomiser_and_hpo(v, hpo_terms)
@@ -1085,32 +1149,44 @@ def run_prioritization_pipeline(
     for rank_idx, v in enumerate(s5_sorted_exo, start=1):
         v.exomiser_rank = rank_idx
 
-    for v in s5_pass:
-        is_tier_iv = v.somatic_tier_id == "Tier IV" and (ctx == AnalysisContext.SOMATIC or v.variant_origin == "Somatic")
-        if config.discard_benign_acmg and ((v.acmg_points <= -1 and not v.somatic_tier_id) or is_tier_iv) and not (
-            v.gene_of_interest_match and config.gene_optimization_mode == GeneOptimizationMode.FILTER_ONLY
-        ):
-            v.filter_reasons.append(f"Classified as {v.unified_tier_id} (ACMG {v.acmg_points} pts)")
-            continue
-
-        if config.gene_optimization_mode == GeneOptimizationMode.FILTER_ONLY and target_genes and not v.gene_of_interest_match:
-            v.filter_reasons.append("Excluded by Gene-of-Interest filter_only mode")
-            continue
-
-        exo_ok = (v.exomiser_score or 0.0) >= config.exomiser_score_min or (v.exomiser_rank is not None and v.exomiser_rank <= config.exomiser_top_n)
-        acmg_plp = v.acmg_points >= 6
-        somatic_actionable = v.somatic_tier_id in {"Tier IA", "Tier IB", "Tier IIC", "Tier IID", "Tier III"} and (ctx == AnalysisContext.SOMATIC or v.variant_origin == "Somatic")
-        high_vus = v.acmg_points >= config.acmg_min_points_keep and (
-            (v.exomiser_score or 0.0) >= 0.85 or v.primary_inheritance in {"DE_NOVO", "X_LINKED_DENOVO"} or v.constrained_gene or v.gene_of_interest_match
-        )
-
-        if acmg_plp or exo_ok or high_vus or somatic_actionable:
+    if not s6_active:
+        for v in s5_pass:
             v.stage_reached = 7
             s6_pass.append(v)
-        else:
-            v.filter_reasons.append(
-                f"Below Stage 6 cutoffs (Exomiser={v.exomiser_score}, Rank={v.exomiser_rank}, ACMG={v.acmg_points} pts)"
+        s6_cutoff_desc = "Stage 6 bypassed (annotations computed; step filtering disabled)"
+    else:
+        for v in s5_pass:
+            is_tier_iv = v.somatic_tier_id == "Tier IV" and (ctx == AnalysisContext.SOMATIC or v.variant_origin == "Somatic")
+            if config.discard_benign_acmg and ((v.acmg_points <= -1 and not v.somatic_tier_id) or is_tier_iv) and not (
+                v.gene_of_interest_match and config.gene_optimization_mode == GeneOptimizationMode.FILTER_ONLY
+            ):
+                v.filter_reasons.append(f"Classified as {v.unified_tier_id} (ACMG {v.acmg_points} pts)")
+                continue
+
+            if config.gene_optimization_mode == GeneOptimizationMode.FILTER_ONLY and target_genes and not v.gene_of_interest_match:
+                v.filter_reasons.append("Excluded by Gene-of-Interest filter_only mode")
+                continue
+
+            exo_ok = (v.exomiser_score or 0.0) >= config.exomiser_score_min or (v.exomiser_rank is not None and v.exomiser_rank <= config.exomiser_top_n)
+            acmg_plp = v.acmg_points >= 6
+            somatic_actionable = v.somatic_tier_id in {"Tier IA", "Tier IB", "Tier IIC", "Tier IID", "Tier III"} and (ctx == AnalysisContext.SOMATIC or v.variant_origin == "Somatic")
+            high_vus = v.acmg_points >= config.acmg_min_points_keep and (
+                (v.exomiser_score or 0.0) >= 0.85 or v.primary_inheritance in {"DE_NOVO", "X_LINKED_DENOVO"} or v.constrained_gene or v.gene_of_interest_match
             )
+
+            if acmg_plp or exo_ok or high_vus or somatic_actionable:
+                v.stage_reached = 7
+                s6_pass.append(v)
+            else:
+                v.filter_reasons.append(
+                    f"Below Stage 6 cutoffs (Exomiser={v.exomiser_score}, Rank={v.exomiser_rank}, ACMG={v.acmg_points} pts)"
+                )
+
+        s6_cutoff_desc = (
+            "OncoKB/COSMIC + VICC Oncogenicity (≥10 Onc, 6–9 Likely) + AMP Tiers I–IV"
+            if ctx == AnalysisContext.SOMATIC
+            else f"Exomiser≥{config.exomiser_score_min} + Tavtigian Class 1–5 (PP5 removed, PM2+1) | Gene Opt={config.gene_optimization_mode.value}"
+        )
 
     funnel.append(
         StageFunnelMetric(
@@ -1120,15 +1196,12 @@ def run_prioritization_pipeline(
                 if ctx == AnalysisContext.SOMATIC
                 else "Exomiser HPO & ClinGen ACMG Class 1–5"
             ),
+            stage_enabled=s6_active,
             input_count=len(s5_pass),
             retained_count=len(s6_pass),
             filtered_count=len(s5_pass) - len(s6_pass),
             retention_pct=round((len(s6_pass) / len(s5_pass) * 100) if s5_pass else 0.0, 1),
-            cutoff_summary=(
-                "OncoKB/COSMIC + VICC Oncogenicity (≥10 Onc, 6–9 Likely) + AMP Tiers I–IV"
-                if ctx == AnalysisContext.SOMATIC
-                else f"Exomiser≥{config.exomiser_score_min} + Tavtigian Class 1–5 (PP5 removed, PM2+1) | Gene Opt={config.gene_optimization_mode.value}"
-            ),
+            cutoff_summary=s6_cutoff_desc,
             primary_tools="OncoKB, CIViC, VICC, AMP/ASCO/CAP" if ctx == AnalysisContext.SOMATIC else "Exomiser v14+, AutoPVS1, ClinGen SVI",
         )
     )
@@ -1136,60 +1209,74 @@ def run_prioritization_pipeline(
     # ------------------------------------------------------------------
     # STAGE 7: Parallel SV/CNV Integration & Automated Visual/Lab QC
     # ------------------------------------------------------------------
+    s7_active = config.is_stage_active(7)
     s7_pass: list[VariantCandidate] = []
-    for v in s6_pass:
-        if v.variant_id in pseudogene_ids:
-            v.pseudogene_cluster_flag = True
-
-        sanger_reasons: list[str] = []
-        if v.proband_dp is not None and v.proband_dp < config.sanger_dp_threshold:
-            sanger_reasons.append(f"DP {v.proband_dp} < {config.sanger_dp_threshold}x")
-        if v.variant_origin != "Somatic" and _is_het(v.proband_gt) and v.proband_ab is not None and v.proband_ab < config.sanger_ab_threshold:
-            sanger_reasons.append(f"AB {v.proband_ab:.2f} < {config.sanger_ab_threshold}")
-        indel_len = max(len(v.ref), len(v.alt)) - 1
-        if v.variant_type == "INDEL" and indel_len > config.sanger_indel_bp:
-            sanger_reasons.append(f"Indel {indel_len} bp > {config.sanger_indel_bp} bp")
-        if v.pseudogene_cluster_flag:
-            sanger_reasons.append("Homology/Pseudogene cluster (>3 SNVs/10bp)")
-
-        v.sanger_reasons = sanger_reasons
-        v.sanger_required = len(sanger_reasons) > 0
-
-        if v.pseudogene_cluster_flag or v.read_end_bias_flag:
-            igv_flags = []
-            if v.pseudogene_cluster_flag:
-                igv_flags.append("pseudogene cluster (>3 SNVs/10bp)")
-            if v.read_end_bias_flag:
-                igv_flags.append("read-end clustering (<5 bp)")
-            v.filter_reasons.append(f"Failed IGV QC: {' + '.join(igv_flags)}")
-            continue
-
-        v.stage_reached = 8
-        v.passed_pipeline = True
-        s7_pass.append(v)
-
     filtered_svs: list[SVCandidate] = []
-    for sv in sv_list:
-        sv_gene_match = any(g.upper() in target_genes for g in sv.genes)
-        sv.gene_of_interest_match = sv_gene_match
-        passes_sv = (
-            sv.size_bp >= config.sv_min_size_bp
-            and sv.gnomad_sv_af < config.sv_gnomad_af_max
-            and sv.annotsv_class >= config.sv_min_annotsv_class
-        )
-        sv.passed_stage7 = passes_sv
-        if passes_sv or sv_gene_match:
-            filtered_svs.append(sv)
+
+    if not s7_active:
+        for v in s6_pass:
+            v.stage_reached = 8
+            v.passed_pipeline = True
+            s7_pass.append(v)
+        s7_cutoff_desc = "Stage 7 bypassed (step not selected in active pipeline)"
+    else:
+        for v in s6_pass:
+            if config.enable_sanger_qc:
+                if v.variant_id in pseudogene_ids:
+                    v.pseudogene_cluster_flag = True
+
+                sanger_reasons: list[str] = []
+                if v.proband_dp is not None and v.proband_dp < config.sanger_dp_threshold:
+                    sanger_reasons.append(f"DP {v.proband_dp} < {config.sanger_dp_threshold}x")
+                if v.variant_origin != "Somatic" and _is_het(v.proband_gt) and v.proband_ab is not None and v.proband_ab < config.sanger_ab_threshold:
+                    sanger_reasons.append(f"AB {v.proband_ab:.2f} < {config.sanger_ab_threshold}")
+                indel_len = max(len(v.ref), len(v.alt)) - 1
+                if v.variant_type == "INDEL" and indel_len > config.sanger_indel_bp:
+                    sanger_reasons.append(f"Indel {indel_len} bp > {config.sanger_indel_bp} bp")
+                if v.pseudogene_cluster_flag:
+                    sanger_reasons.append("Homology/Pseudogene cluster (>3 SNVs/10bp)")
+
+                v.sanger_reasons = sanger_reasons
+                v.sanger_required = len(sanger_reasons) > 0
+
+                if v.pseudogene_cluster_flag or v.read_end_bias_flag:
+                    igv_flags = []
+                    if v.pseudogene_cluster_flag:
+                        igv_flags.append("pseudogene cluster (>3 SNVs/10bp)")
+                    if v.read_end_bias_flag:
+                        igv_flags.append("read-end clustering (<5 bp)")
+                    v.filter_reasons.append(f"Failed IGV QC: {' + '.join(igv_flags)}")
+                    continue
+
+            v.stage_reached = 8
+            v.passed_pipeline = True
+            s7_pass.append(v)
+
+        if config.enable_sv_integration:
+            for sv in sv_list:
+                sv_gene_match = any(g.upper() in target_genes for g in sv.genes)
+                sv.gene_of_interest_match = sv_gene_match
+                passes_sv = (
+                    sv.size_bp >= config.sv_min_size_bp
+                    and sv.gnomad_sv_af < config.sv_gnomad_af_max
+                    and sv.annotsv_class >= config.sv_min_annotsv_class
+                )
+                sv.passed_stage7 = passes_sv
+                if passes_sv or sv_gene_match:
+                    filtered_svs.append(sv)
+
+        s7_cutoff_desc = f"AnnotSV Class≥{config.sv_min_annotsv_class} | No pseudogene/end-bias | Orthogonal QC if DP<{config.sanger_dp_threshold} or AB<{config.sanger_ab_threshold}"
 
     funnel.append(
         StageFunnelMetric(
             stage_number=7,
             stage_name="SV/CNV Integration & Visual/Lab QC",
+            stage_enabled=s7_active,
             input_count=len(s6_pass),
             retained_count=len(s7_pass),
             filtered_count=len(s6_pass) - len(s7_pass),
             retention_pct=round((len(s7_pass) / len(s6_pass) * 100) if s6_pass else 0.0, 1),
-            cutoff_summary=f"AnnotSV Class≥{config.sv_min_annotsv_class} | No pseudogene/end-bias | Orthogonal QC if DP<{config.sanger_dp_threshold} or AB<{config.sanger_ab_threshold}",
+            cutoff_summary=s7_cutoff_desc,
             primary_tools="AnnotSV, igv-reports, Samplot",
         )
     )
@@ -1197,19 +1284,24 @@ def run_prioritization_pipeline(
     # ------------------------------------------------------------------
     # STAGE 8: Multi-Omic & Functional Validation
     # ------------------------------------------------------------------
-    for v in s7_pass:
-        if v.acmg_class == "VUS" and (v.primary_inheritance in {"DE_NOVO", "X_LINKED_DENOVO"} or v.constrained_gene) and not v.ps3_upgraded:
-            v.genematcher_eligible = True
+    if s8_active:
+        for v in s7_pass:
+            if v.acmg_class == "VUS" and (v.primary_inheritance in {"DE_NOVO", "X_LINKED_DENOVO"} or v.constrained_gene) and not v.ps3_upgraded:
+                v.genematcher_eligible = True
+        s8_cutoff_desc = f"OUTRIDER |Z|>{config.rna_z_min} or FRASER |ΔΨ|≥{config.rna_dpsi_min} (FDR<{config.rna_fdr_max}) -> PS3/PVS1_RNA | GeneMatcher"
+    else:
+        s8_cutoff_desc = "Stage 8 bypassed (step not selected in active pipeline)"
 
     funnel.append(
         StageFunnelMetric(
             stage_number=8,
             stage_name="Multi-Omic Functional Validation (DROP)",
+            stage_enabled=s8_active,
             input_count=len(s7_pass),
             retained_count=len(s7_pass),
             filtered_count=0,
             retention_pct=100.0 if s7_pass else 0.0,
-            cutoff_summary=f"OUTRIDER |Z|>{config.rna_z_min} or FRASER |ΔΨ|≥{config.rna_dpsi_min} (FDR<{config.rna_fdr_max}) -> PS3/PVS1_RNA | GeneMatcher",
+            cutoff_summary=s8_cutoff_desc,
             primary_tools="DROP (OUTRIDER + FRASER), GeneMatcher",
         )
     )
@@ -1351,6 +1443,7 @@ def run_prioritization_pipeline(
         assay_benchmark_summary=profile.benchmark_summary,
         analysis_context=ctx,
         input_schema=input_schema if input_schema in {"VEP", "ANNOVAR", "HYBRID"} else "VEP",  # type: ignore[arg-type]
+        active_stages=sorted({s for s in config.active_stages if 1 <= s <= 8}) or [1, 2, 3, 4, 5, 6, 7, 8],
         total_raw_variants=total_raw,
         in_scope_variants_count=in_scope_count,
         out_of_scope_count=out_of_scope_count,

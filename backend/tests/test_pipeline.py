@@ -252,3 +252,54 @@ def test_publication_quality_exports_and_clean_frontend() -> None:
         assert "demo" not in txt, f"Found 'demo' in {fname}"
         assert "300 dpi" not in txt and "300dpi" not in txt, f"Found '300 dpi' in {fname}"
         assert "netlify" not in txt, f"Found 'netlify' in {fname}"
+
+
+def test_step_by_step_execution_and_benchmark_layout() -> None:
+    # Step 1 only: Stage 1 active, Stages 2-8 bypassed
+    r_s1 = client.post(
+        "/api/pipeline/run",
+        data={
+            "preset_cohort": "trio_vep",
+            "assay_profile": "germline_wes",
+            "config_json": json.dumps({"assay_profile": "germline_wes", "active_stages": [1]}),
+        },
+    )
+    assert r_s1.status_code == 200
+    d1 = r_s1.json()
+    assert d1["active_stages"] == [1]
+    assert d1["stage_funnel"][0]["stage_enabled"] is True
+    assert all(st["stage_enabled"] is False for st in d1["stage_funnel"][1:])
+    assert d1["sv_candidates"] == []
+
+    # Steps 1 -> 2 progressive: Stages 1-2 active, Stages 3-8 bypassed
+    r_s12 = client.post(
+        f"/api/pipeline/reoptimize/{d1['run_id']}",
+        json={"assay_profile": "germline_wes", "active_stages": [1, 2]},
+    )
+    assert r_s12.status_code == 200
+    d12 = r_s12.json()
+    assert d12["active_stages"] == [1, 2]
+    assert d12["stage_funnel"][0]["stage_enabled"] is True
+    assert d12["stage_funnel"][1]["stage_enabled"] is True
+    assert all(st["stage_enabled"] is False for st in d12["stage_funnel"][2:])
+
+    # All 8 steps connected: Stages 1-8 active and SVs integrated
+    r_all = client.post(
+        f"/api/pipeline/reoptimize/{d1['run_id']}",
+        json={"assay_profile": "germline_wes", "active_stages": [1, 2, 3, 4, 5, 6, 7, 8]},
+    )
+    assert r_all.status_code == 200
+    d_all = r_all.json()
+    assert d_all["active_stages"] == [1, 2, 3, 4, 5, 6, 7, 8]
+    assert all(st["stage_enabled"] is True for st in d_all["stage_funnel"])
+    assert d_all["sv_prioritized_count"] == 2
+
+    # Verify horizontal step bar, untouched Section 4, and 4-Assay Benchmark tables in frontend
+    index_txt = (FRONTEND_DIR / "index.html").read_text(encoding="utf-8")
+    assert 'id="stepPipelineBar"' in index_txt
+    assert 'id="activeStepCard"' in index_txt
+    assert "<h2>4. Assay Parameters &amp; ClinGen SVI</h2>" in index_txt
+    assert 'id="btnReoptimize"' in index_txt
+    assert "4-Assay Benchmark Calibration &amp; ClinGen SVI Standards" in index_txt
+    assert "Stage 1: Technical Quality &amp; Alignment Filtering" in index_txt
+    assert "Stage 6: Prioritization &amp; Clinical Classification" in index_txt

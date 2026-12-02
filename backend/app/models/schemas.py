@@ -142,6 +142,17 @@ class PipelineConfig(BaseModel):
     rna_fdr_max: float = Field(default=0.05, ge=0.0, le=1.0)
     rna_dpsi_min: float = Field(default=0.30, ge=0.0, le=1.0)
 
+    # Step-by-Step Execution Control (Selected Required Stages 1..8)
+    active_stages: list[int] = Field(
+        default_factory=lambda: [1, 2, 3, 4, 5, 6, 7, 8],
+        description="Enabled pipeline stages (1..8) for step-by-step or full 8-step connected execution",
+    )
+    enable_conservation_filter: bool = True
+    enable_insilico_filter: bool = True
+    enable_sv_integration: bool = True
+    enable_sanger_qc: bool = True
+    enable_rna_validation: bool = True
+
     # Gene-of-Interest Selection Optimization
     target_genes: list[str] = Field(default_factory=list)
     gene_optimization_mode: GeneOptimizationMode = GeneOptimizationMode.BOOST_PRIORITY
@@ -150,6 +161,9 @@ class PipelineConfig(BaseModel):
         default=False,
         description="Allows target genes up to recessive AF (1%) for hypomorphic alleles",
     )
+
+    def is_stage_active(self, stage_num: int) -> bool:
+        return stage_num in self.active_stages
 
     def resolved_profile_id(self) -> str:
         if self.assay_profile is not None:
@@ -377,6 +391,7 @@ class SVCandidate(BaseModel):
 class StageFunnelMetric(BaseModel):
     stage_number: int
     stage_name: str
+    stage_enabled: bool = True
     input_count: int
     retained_count: int
     filtered_count: int
@@ -425,6 +440,7 @@ class PipelineRunResponse(BaseModel):
     assay_display_name: str = "Germline WES"
     assay_benchmark_summary: str = ""
     analysis_context: AnalysisContext
+    active_stages: list[int] = Field(default_factory=lambda: [1, 2, 3, 4, 5, 6, 7, 8])
     input_schema: Literal["VEP", "ANNOVAR", "HYBRID"]
     total_raw_variants: int
     in_scope_variants_count: int = 0

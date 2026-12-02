@@ -325,3 +325,246 @@ tbody tr:hover { background: #f1f5f9; }
 .guide-box ul { margin: 0; padding-left: 18px; }
 .guide-box li { margin-bottom: 6px; font-size: 12.2px; }
 .guide-box code { background: #e2e8f0; padding: 1px 4px; border-radius: 4px; font-size: 11.5px; }
+
+/* HORIZONTAL STEP-BY-STEP PIPELINE BAR & FOCUSED STEP CARD */
+.step-navigator-card {
+  margin-bottom: 14px;
+  border-color: #cbd5e1;
+}
+.step-nav-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.step-nav-header h2 {
+  margin: 0 0 3px;
+  font-size: 15px;
+  color: #0f172a;
+}
+.step-nav-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.step-exec-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.step-exec-controls select {
+  width: auto;
+  font-size: 12px;
+  padding: 5px 8px;
+}
+
+.step-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.step-pill {
+  flex: 1 1 112px;
+  min-width: 108px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 9px;
+  background: var(--surface-alt);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, opacity 0.15s;
+  user-select: none;
+}
+.step-pill:hover {
+  border-color: var(--primary);
+}
+.step-pill.selected {
+  border-color: var(--primary);
+  background: #eff6ff;
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.16);
+}
+.step-pill.disabled-step {
+  opacity: 0.56;
+  background: #f8fafc;
+}
+.step-pill-all {
+  background: #f5f3ff;
+  border-color: #c4b5fd;
+}
+.step-pill-all.selected {
+  border-color: #6d28d9;
+  background: #ede9fe;
+  box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.18);
+}
+.step-pill-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.step-num {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #dbeafe;
+  color: #1e40af;
+}
+.step-pill-all .step-num {
+  background: #ddd6fe;
+  color: #5b21b6;
+}
+.step-all-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: #5b21b6;
+}
+.step-chk-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+}
+.step-chk-label input {
+  width: auto;
+  margin: 0;
+}
+.step-pill-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.25;
+}
+.step-pill-stat {
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.step-workspace-card {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid #bfdbfe;
+  background: #f8fbff;
+  border-radius: 8px;
+}
+.step-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.step-card-header h3 {
+  margin: 0 0 2px;
+  font-size: 14px;
+  color: #1e3a8a;
+}
+.step-card-header p {
+  margin: 0;
+  font-size: 12px;
+  color: #475569;
+}
+.step-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+.step-metric-field {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+.step-metric-field label {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #334155;
+}
+.step-metric-field small {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.step-metric-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0;
+  cursor: pointer;
+}
+.step-metric-check input {
+  width: auto;
+  margin: 0;
+}
+.step-result-strip {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #1e3a8a;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badge-skipped {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px dashed #cbd5e1;
+}
+
+/* 4-ASSAY BENCHMARK TABLES IN TAB GUIDELINES */
+.benchmark-lead {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.benchmark-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 10px;
+}
+.benchmark-stage-block {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.benchmark-stage-block h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #1e3a8a;
+}
+.benchmark-table th {
+  background: #f1f5f9;
+  color: #0f172a;
+  font-size: 11.5px;
+}
+.benchmark-table td {
+  font-size: 11.8px;
+  line-height: 1.4;
+}

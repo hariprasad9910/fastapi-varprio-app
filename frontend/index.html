@@ -61,7 +61,7 @@
             </label>
           </div>
           <div class="assay-benchmark-box" id="assayBenchmarkNote">
-            Select <strong>Germline WES</strong>, <strong>Germline WGS</strong>, <strong>Somatic WES</strong>, or <strong>Somatic WGS</strong> to load calibrated Stage 1–6 biological &amp; statistical cutoffs.
+            Selected: <strong>None</strong> — pick an assay above, then configure Steps 1–8 horizontally.
           </div>
         </div>
 
@@ -87,7 +87,7 @@
           </div>
         </details>
         <button class="btn btn-primary w-full mt-sm" id="btnRunCustom">
-          Execute 8-Stage Assay Pipeline
+          Run Uploaded VCF (Current Step Mode)
         </button>
       </section>
 
@@ -202,12 +202,137 @@
 
     <!-- MAIN CONTENT -->
     <section class="workspace">
+      <!-- HORIZONTAL STEP-BY-STEP SELECTABLE PIPELINE BAR -->
+      <div class="card step-navigator-card">
+        <div class="step-nav-header">
+          <div>
+            <h2>Horizontal Step-by-Step Pipeline Selector &amp; Metric Optimizer</h2>
+            <p class="step-nav-sub">
+              Click any step below to configure only its required metrics &amp; operation, test individually or step 1→N, or connect all 8 steps together.
+            </p>
+          </div>
+          <div class="step-exec-controls">
+            <select id="stepExecMode" title="Choose whether to execute only the selected step, progressively 1 to N, or all checked steps">
+              <option value="connected" selected>Run All Checked / Connected Steps (1–8)</option>
+              <option value="progressive">Run Progressive (Steps 1 → Selected)</option>
+              <option value="single">Run Selected Step Only</option>
+            </select>
+            <button type="button" class="btn btn-sm btn-primary" id="btnRunStep">Optimize &amp; Execute Step</button>
+            <button type="button" class="btn btn-sm btn-accent" id="btnRunAllSteps">Connect &amp; Run All 8 Steps</button>
+            <button type="button" class="btn btn-sm btn-outline" id="btnOpenBenchmarks">4-Assay Benchmarks</button>
+          </div>
+        </div>
+
+        <div class="step-bar" id="stepPipelineBar" role="tablist" aria-label="Pipeline Steps 1 to 8">
+          <div class="step-pill selected" data-step="1">
+            <div class="step-pill-top">
+              <span class="step-num">S1</span>
+              <label class="step-chk-label" title="Include Step 1 in connected pipeline">
+                <input type="checkbox" class="step-include-chk" data-step-chk="1" checked /> Req
+              </label>
+            </div>
+            <div class="step-pill-title">Technical QC</div>
+            <div class="step-pill-stat" id="stepStat1">DP • GQ/TLOD • AB/VAF</div>
+          </div>
+
+          <div class="step-pill" data-step="2">
+            <div class="step-pill-top">
+              <span class="step-num">S2</span>
+              <label class="step-chk-label" title="Include Step 2 in connected pipeline">
+                <input type="checkbox" class="step-include-chk" data-step-chk="2" checked /> Req
+              </label>
+            </div>
+            <div class="step-pill-title">Population AF</div>
+            <div class="step-pill-stat" id="stepStat2">gnomAD v4.1 • Whitelists</div>
+          </div>
+
+          <div class="step-pill" data-step="3">
+            <div class="step-pill-top">
+              <span class="step-num">S3</span>
+              <label class="step-chk-label" title="Include Step 3 in connected pipeline">
+                <input type="checkbox" class="step-include-chk" data-step-chk="3" checked /> Req
+              </label>
+            </div>
+            <div class="step-pill-title">MANE &amp; Impact</div>
+            <div class="step-pill-stat" id="stepStat3">SO Impact • PhyloP100</div>
+          </div>
+
+          <div class="step-pill" data-step="4">
+            <div class="step-pill-top">
+              <span class="step-num">S4</span>
+              <label class="step-chk-label" title="Include Step 4 in connected pipeline">
+                <input type="checkbox" class="step-include-chk" data-step-chk="4" checked /> Req
+              </label>
+            </div>
+            <div class="step-pill-title">In Silico &amp; LOEUF</div>
+            <div class="step-pill-stat" id="stepStat4">REVEL • AM • SpliceAI</div>
+          </div>
+
+          <div class="step-pill" data-step="5">
+            <div class="step-pill-top">
+              <span class="step-num">S5</span>
+              <label class="step-chk-label" title="Include Step 5 in connected pipeline">
+                <input type="checkbox" class="step-include-chk" data-step-chk="5" checked /> Req
+              </label>
+            </div>
+            <div class="step-pill-title">Segregation / CCF</div>
+            <div class="step-pill-stat" id="stepStat5">.PED Trio • Clonality/LOH</div>
+          </div>
+
+          <div class="step-pill" data-step="6">
+            <div class="step-pill-top">
+              <span class="step-num">S6</span>
+              <label class="step-chk-label" title="Include Step 6 in connected pipeline">
+                <input type="checkbox" class="step-include-chk" data-step-chk="6" checked /> Req
+              </label>
+            </div>
+            <div class="step-pill-title">ACMG &amp; Tier I–IV</div>
+            <div class="step-pill-stat" id="stepStat6">Exomiser • VICC • AMP</div>
+          </div>
+
+          <div class="step-pill" data-step="7">
+            <div class="step-pill-top">
+              <span class="step-num">S7</span>
+              <label class="step-chk-label" title="Include Step 7 in connected pipeline">
+                <input type="checkbox" class="step-include-chk" data-step-chk="7" checked /> Req
+              </label>
+            </div>
+            <div class="step-pill-title">SV/CNV &amp; Lab QC</div>
+            <div class="step-pill-stat" id="stepStat7">AnnotSV • Visual QC</div>
+          </div>
+
+          <div class="step-pill" data-step="8">
+            <div class="step-pill-top">
+              <span class="step-num">S8</span>
+              <label class="step-chk-label" title="Include Step 8 in connected pipeline">
+                <input type="checkbox" class="step-include-chk" data-step-chk="8" checked /> Req
+              </label>
+            </div>
+            <div class="step-pill-title">RNA-seq &amp; Follow-up</div>
+            <div class="step-pill-stat" id="stepStat8">DROP PS3 • GeneMatcher</div>
+          </div>
+
+          <div class="step-pill step-pill-all" data-step="ALL">
+            <div class="step-pill-top">
+              <span class="step-num">1–8</span>
+              <span class="step-all-tag">FULL</span>
+            </div>
+            <div class="step-pill-title">Connect All 8 Steps</div>
+            <div class="step-pill-stat" id="stepStatAll">End-to-End Pipeline</div>
+          </div>
+        </div>
+
+        <!-- FOCUSED ACTIVE STEP CONFIGURATION & OPERATION SECTION -->
+        <div class="step-workspace-card" id="activeStepCard"></div>
+      </div>
+
       <div id="emptyState" class="empty-card">
         <h2>Assay-Calibrated Variant Prioritization Workbench</h2>
         <p>
-          Upload your annotated VCF and select <strong>Germline WES</strong>, <strong>Germline WGS</strong>,
-          <strong>Somatic WES</strong>, or <strong>Somatic WGS</strong> — or launch one of the <strong>Reference Clinical Cohorts</strong>
-          from the left rail to execute Stages 1–8 automatically.
+          Upload an annotated VCF and choose <strong>Germline WES</strong>, <strong>Germline WGS</strong>,
+          <strong>Somatic WES</strong>, or <strong>Somatic WGS</strong> — or launch a <strong>Reference Clinical Cohort</strong>
+          on the left. Optimize each step horizontally above or inspect biological/statistical rules in
+          <strong>4-Assay Benchmark Calibration &amp; ClinGen SVI Standards</strong>.
         </p>
       </div>
 
@@ -439,29 +564,264 @@
         <!-- TAB 5: ASSAY BENCHMARKS & CLINGEN SVI -->
         <div class="tab-pane" id="tabGuidelines">
           <div class="card guide-card">
-            <h3>4-Assay Benchmark Calibration &amp; ClinGen SVI Standards</h3>
-            <div class="guide-grid">
+            <div class="card-header">
+              <div>
+                <h3>4-Assay Benchmark Calibration &amp; ClinGen SVI Standards</h3>
+                <p class="benchmark-lead">Biological, statistical, and technical calibration standards across Germline WES, Germline WGS, Somatic WES, and Somatic WGS.</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline hidden" id="btnCloseBenchmarks">Back to Workbench</button>
+            </div>
+
+            <div class="benchmark-stack">
+              <div class="benchmark-stage-block">
+                <h4>Stage 1: Technical Quality &amp; Alignment Filtering</h4>
+                <div class="table-wrap">
+                  <table class="benchmark-table">
+                    <thead>
+                      <tr>
+                        <th>Metric</th>
+                        <th>Germline WES</th>
+                        <th>Germline WGS</th>
+                        <th>Somatic WES</th>
+                        <th>Somatic WGS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Depth &amp; Alt Reads</strong></td>
+                        <td>DP ≥ 15–20x (min 10x); AD ≥ 4–5</td>
+                        <td>DP ≥ 10–15x; AD ≥ 3–4</td>
+                        <td>Tumor DP ≥ 30–50x; Normal DP ≥ 15–20x; AD ≥ 4–5</td>
+                        <td>Tumor DP ≥ 20–30x; Normal DP ≥ 15–20x; AD ≥ 3–4</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Call Confidence</strong></td>
+                        <td>GQ ≥ 20 (≥ 15–20 in trio)</td>
+                        <td>GQ ≥ 20 (≥ 15–20 in trio)</td>
+                        <td>TLOD ≥ 6.3; GERMQ ≥ 20–30</td>
+                        <td>TLOD ≥ 6.3; GERMQ ≥ 20–30</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Allele Balance / VAF</strong></td>
+                        <td>Het AB 0.25–0.75 (Indels 0.20–0.80); HomRef ≤ 0.02</td>
+                        <td>Het AB 0.25–0.75; HomRef ≤ 0.02</td>
+                        <td>Tumor VAF ≥ 0.05 (≥ 0.01–0.02 at ≥ 200x); Normal ≤ 0.01–0.02</td>
+                        <td>Tumor VAF ≥ 0.05–0.10; Normal ≤ 0.01</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Mapping &amp; Bias</strong></td>
+                        <td>MQ ≥ 40; SOR ≤ 3.0; FS ≤ 60</td>
+                        <td>MQ ≥ 40; SOR ≤ 3.0; mask GIAB repeats/segdups</td>
+                        <td>MQ/MMQ ≥ 40; F1R2/F2R1 filter; PoN</td>
+                        <td>MQ/MMQ ≥ 40; F1R2/F2R1 filter; PoN + repeat mask</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="benchmark-stage-block">
+                <h4>Stage 2: Population Allele Frequency (gnomAD v4.1 AF_popmax)</h4>
+                <div class="table-wrap">
+                  <table class="benchmark-table">
+                    <thead>
+                      <tr>
+                        <th>Metric</th>
+                        <th>Germline WES</th>
+                        <th>Germline WGS</th>
+                        <th>Somatic WES</th>
+                        <th>Somatic WGS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>AF Threshold</strong></td>
+                        <td>AD / De novo: &lt; 0.0001 (0.01%) or Whiffin faf95; AR: &lt; 0.01 (1%), nhomalt ≤ 1</td>
+                        <td>Same cutoffs (gnomAD genomes + exomes)</td>
+                        <td>Matched T/N: &lt; 0.001–0.01; Tumor-Only: non-cancer &lt; 0.0001–0.001</td>
+                        <td>Same cutoffs (gnomAD genomes)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Whitelists</strong></td>
+                        <td>ClinVar P/LP &amp; known founder alleles (<em>CFTR</em>, <em>HFE</em>, <em>GJB2</em>)</td>
+                        <td>Same ClinVar P/LP founder whitelist</td>
+                        <td>COSMIC/OncoKB hotspots; flag CHIP (<em>DNMT3A</em>, <em>TET2</em>, <em>ASXL1</em>, <em>TP53</em>, <em>JAK2</em>)</td>
+                        <td>Same hotspots + <em>TERT</em> promoter</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="benchmark-stage-block">
+                <h4>Stage 3: Transcript Consequence &amp; Conservation</h4>
+                <div class="table-wrap">
+                  <table class="benchmark-table">
+                    <thead>
+                      <tr>
+                        <th>Metric</th>
+                        <th>Germline WES</th>
+                        <th>Germline WGS</th>
+                        <th>Somatic WES</th>
+                        <th>Somatic WGS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Transcripts</strong></td>
+                        <td>MANE Select + MANE Plus Clinical (GRCh38)</td>
+                        <td>MANE Select + MANE Plus Clinical (GRCh38)</td>
+                        <td>MANE Select/Plus Clinical + OncoKB/CIViC isoforms</td>
+                        <td>MANE Select/Plus Clinical + OncoKB/CIViC isoforms</td>
+                      </tr>
+                      <tr>
+                        <td><strong>SO Impact</strong></td>
+                        <td>HIGH (LoF), MODERATE (missense/inframe), ±20 bp splice</td>
+                        <td>Coding classes + MODIFIER (deep intron, UTR, promoter, enhancer)</td>
+                        <td>HIGH in TSGs; MODERATE hotspots in oncogenes</td>
+                        <td>Coding classes + recurrent non-coding (<em>TERT</em> c.-124C&gt;T, c.-146C&gt;T)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Conservation</strong></td>
+                        <td>PhyloP100way &gt; 2.0 (supportive)</td>
+                        <td>PhyloP100way &gt; 2.0 (critical for non-coding)</td>
+                        <td>PhyloP100way &gt; 2.0 (novel TSG VUS only)</td>
+                        <td>PhyloP100way &gt; 2.0 (non-coding triage)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="benchmark-stage-block">
+                <h4>Stage 4: In Silico Pathogenicity, Splicing &amp; Constraint</h4>
+                <div class="table-wrap">
+                  <table class="benchmark-table">
+                    <thead>
+                      <tr>
+                        <th>Metric</th>
+                        <th>Germline WES</th>
+                        <th>Germline WGS</th>
+                        <th>Somatic WES</th>
+                        <th>Somatic WGS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>REVEL</strong></td>
+                        <td>PP3: ≥ 0.644 (Supp), ≥ 0.773 (Mod), ≥ 0.932 (Strong); BP4: ≤ 0.290</td>
+                        <td>Identical coding cutoffs</td>
+                        <td>OP1 (+1 pt): ≥ 0.644–0.70 (if no hotspot data)</td>
+                        <td>Identical coding cutoffs</td>
+                      </tr>
+                      <tr>
+                        <td><strong>AlphaMissense</strong></td>
+                        <td>Native LP: ≥ 0.564; ClinGen PP3: ≥ 0.792 (Supp), ≥ 0.906 (Mod), ≥ 0.972 (Strong)</td>
+                        <td>Identical coding cutoffs</td>
+                        <td>OP1 (+1 pt): ≥ 0.564 (or ClinGen tiers)</td>
+                        <td>Identical coding cutoffs</td>
+                      </tr>
+                      <tr>
+                        <td><strong>SpliceAI</strong></td>
+                        <td>Δ ≥ 0.20 (PP3 Supp); ≥ 0.50 (high precision); ≤ 0.10 (BP4/BP7)</td>
+                        <td>Δ ≥ 0.20–0.50 (across deep introns)</td>
+                        <td>Δ ≥ 0.20–0.50 (TSG loss &amp; <em>MET</em> ex14 skipping)</td>
+                        <td>Δ ≥ 0.20–0.50 (full intronic span)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Constraint &amp; LoF</strong></td>
+                        <td>LOFTEE = HC; gnomAD v4.1 LOEUF &lt; 0.60 (AD genes only)</td>
+                        <td>Same + gnomAD Gnocchi (non-coding)</td>
+                        <td>LOFTEE = HC (do not filter by LOEUF)</td>
+                        <td>LOFTEE = HC (do not filter by LOEUF)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="benchmark-stage-block">
+                <h4>Stage 5: Inheritance, Phasing &amp; Clonal Architecture</h4>
+                <div class="table-wrap">
+                  <table class="benchmark-table">
+                    <thead>
+                      <tr>
+                        <th>Metric</th>
+                        <th>Germline WES</th>
+                        <th>Germline WGS</th>
+                        <th>Somatic WES</th>
+                        <th>Somatic WGS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Sample Logic</strong></td>
+                        <td>Trio .PED (slivar): de novo (parent AD ≤ 1), AR hom, comp het (trans), X-linked; Singleton: AD AF &lt; 5e-5</td>
+                        <td>Same .PED rules genome-wide</td>
+                        <td>Matched T/N: germline subtraction; Tumor-Only: Purity/CN model + PoN</td>
+                        <td>Same paired or tumor-only logic</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Phasing / Clonal</strong></td>
+                        <td>WhatsHap (exon-level) + parental trio phasing</td>
+                        <td>WhatsHap (continuous intronic / megabase blocks)</td>
+                        <td>Cancer Cell Fraction (CCF) + copy-number LOH (two-hit TSG)</td>
+                        <td>Genome-wide allele-specific CN, purity, ploidy, SV phasing</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="benchmark-stage-block">
+                <h4>Stage 6: Prioritization &amp; Clinical Classification</h4>
+                <div class="table-wrap">
+                  <table class="benchmark-table">
+                    <thead>
+                      <tr>
+                        <th>Metric</th>
+                        <th>Germline WES</th>
+                        <th>Germline WGS</th>
+                        <th>Somatic WES</th>
+                        <th>Somatic WGS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Prioritization</strong></td>
+                        <td>Exomiser HPO score ≥ 0.80 or Top 10 genes</td>
+                        <td>Exomiser HPO (coding + non-coding)</td>
+                        <td>OncoKB, CIViC, COSMIC, CGI biomarker match</td>
+                        <td>Knowledgebases + TMB, MSI, HRD signatures</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Classification</strong></td>
+                        <td>ACMG/AMP + Tavtigian Points: P ≥ 10, LP 6–9, VUS 0–5, LB -1 to -6, B ≤ -7</td>
+                        <td>Identical ACMG/AMP + Tavtigian scale</td>
+                        <td>Oncogenicity: Oncogenic ≥ 10, Likely 6–9, VUS -1 to 5; Actionability: AMP/ASCO/CAP Tiers I–IV</td>
+                        <td>Identical Dual-Axis classification</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="guide-grid mt-md">
               <div class="guide-box">
-                <h4>1. Germline WES vs. Germline WGS</h4>
+                <h4>ClinGen SVI Evidence Caps &amp; Independence Rules</h4>
                 <ul>
-                  <li><strong>Germline WES</strong>: DP≥15x (AD≥4) for capture bias; Het AB 0.25–0.75 (0.20–0.80 indels); GQ≥20; Parent Ref AB≤0.02 (AD≤1); coding + near-splice MANE; gnomAD v4.1 LOEUF&lt;0.60 (AD priority, never filter AR).</li>
-                  <li><strong>Germline WGS</strong>: DP≥10x (AD≥3) at 30x PCR-free coverage; GIAB low-complexity/SegDup masking; deep-intronic/UTR/promoter PhyloP&gt;2.0, Gnocchi constraint, and SpliceAI≥0.20/0.50; multi-kb WhatsHap phasing.</li>
+                  <li><strong>Tavtigian Bayesian Scale (2018/2020)</strong>: Class 5 Pathogenic (≥10 pts, &gt;99% posterior), Class 4 Likely Pathogenic (6–9 pts, &gt;90–99%), Class 3 VUS (0–5 pts), Class 2 Likely Benign (−1 to −6), Class 1 Benign (≤−7).</li>
+                  <li><strong>PM2 &amp; PP5/BP6 Enforcement</strong>: <code>PM2_Supporting (+1)</code> strictly capped at +1 (ClinGen SVI 2020); <code>PP5/BP6</code> removed from points (ClinVar shown as informational badge only, Biesecker &amp; Harrison 2018).</li>
+                  <li><strong>Non-Double-Counting</strong>: RNA validation upgrades <code>PVS1_Strength(RNA)</code> rather than stacking <code>PS3 + PP3</code>; <code>PP1 + PP4 ≤ +5</code>; <code>PS2</code> requires confirmed parentage (else <code>PM6</code>).</li>
                 </ul>
               </div>
               <div class="guide-box">
-                <h4>2. Somatic WES vs. Somatic WGS (Dual-Axis)</h4>
+                <h4>Statistical &amp; Biological Judgment Standards (Stages 7–8)</h4>
                 <ul>
-                  <li><strong>Somatic WES</strong>: Tumor DP≥30x (VAF≥5%, or ≥1.5% at ≥200x), Normal DP≥15x (VAF≤2%), TLOD≥6.3 &amp; GERMQ≥20 (no diploid GQ), F1R2/F2R1 &amp; PoN artifact filtering, CHIP locus warnings.</li>
-                  <li><strong>Somatic WGS</strong>: Tumor DP≥20x (AD≥3), Normal VAF≤1%, PoN + LCR masking, non-coding <em>TERT</em> promoter drivers, CCF/2-hit LOH &amp; TMB/MSI/HRD signatures.</li>
-                  <li><strong>Dual-Axis Output</strong>: VICC Oncogenicity (Oncogenic ≥10, Likely 6–9) + AMP/ASCO/CAP Tiers I–IV.</li>
-                </ul>
-              </div>
-              <div class="guide-box">
-                <h4>3. ClinGen SVI Evidence Rules &amp; Class 1–5</h4>
-                <ul>
-                  <li><strong>Class 5–1 (Tavtigian 2018/2020)</strong>: Class 5 Pathogenic (≥10 pts, &gt;99%), Class 4 LP (6–9 pts, &gt;90–99%), Class 3 VUS (0–5 pts), Class 2 LB (−1 to −6), Class 1 Benign (≤−7).</li>
-                  <li><strong>PVS1 / PS3 Independence</strong>: RNA evidence refines <code>PVS1_Strength(RNA)</code> instead of stacking <code>PS3 + PP3</code>; PVS1 withheld for GoF.</li>
-                  <li><strong>SVI Caps</strong>: <code>PM2_Supporting (+1)</code> strictly; <code>PP5/BP6</code> removed (ClinVar info badge only); <code>PP1 + PP4 ≤ +5</code>; REVEL (0.644 / 0.773 / 0.932) &amp; AlphaMissense SVI (0.792 / 0.906 / 0.972).</li>
+                  <li><strong>Out-of-Scope Separation</strong>: Out-of-context calls (e.g., somatic variants under Germline scope, or matched-normal germline polymorphisms under Somatic scope) are subtracted prior to Stage 1 so funnel attrition denominators remain unbiased.</li>
+                  <li><strong>Stage 7 SV/CNV &amp; Visual QC</strong>: AnnotSV Class 4–5 SVs (≥50 bp, gnomAD-SV AF &lt; 0.01) surface in KPI totals &amp; candidate tables; homology/pseudogene clusters (&gt;3 SNVs/10 bp) and read-end bias (&lt;5 bp) trigger visual rejection or Sanger orthogonal flags.</li>
+                  <li><strong>Stage 8 Functional Rescue (DROP)</strong>: OUTRIDER |Z| &gt; 2.0 or FRASER |ΔΨ| ≥ 0.20 (FDR &lt; 0.05) statistically supports PS3/PVS1_RNA upgrade; unsolved constrained <em>de novo</em> VUS calls flag for GeneMatcher.</li>
                 </ul>
               </div>
             </div>
