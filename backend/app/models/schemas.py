@@ -1,9 +1,18 @@
-"""Pydantic models for the 8-stage Dual-Mode & Germline/Somatic Variant Prioritization Pipeline."""
+"""Pydantic models for the 8-stage Germline/Somatic WES/WGS Variant Prioritization Pipeline."""
 from __future__ import annotations
 
 from enum import Enum
 from typing import Any, Literal, Optional
 from pydantic import BaseModel, Field
+
+from app.services.assay_profiles import ASSAY_PROFILES, AssayProfileSpec
+
+
+class AssayProfile(str, Enum):
+    GERMLINE_WES = "germline_wes"
+    GERMLINE_WGS = "germline_wgs"
+    SOMATIC_WES = "somatic_wes"
+    SOMATIC_WGS = "somatic_wgs"
 
 
 class SequencingType(str, Enum):
@@ -31,46 +40,60 @@ class PipelineMode(str, Enum):
 
 
 class PipelineConfig(BaseModel):
-    """Configurable thresholds across Stages 1-8, ClinGen SVI rules, Somatic Tier I-IV, and Gene Optimization."""
+    """Configurable thresholds across Stages 1-8, 4-Assay Profiles, ClinGen SVI, Somatic Tier I-IV & Gene Opt."""
 
-    # Screening Scope (Germline / Somatic / Dual)
-    analysis_context: AnalysisContext = AnalysisContext.DUAL
-
-    # Stage 1: Technical QC
-    seq_type: SequencingType = SequencingType.WES
-    min_dp: Optional[int] = Field(
+    # Primary Assay Profile Selection (Germline WES / Germline WGS / Somatic WES / Somatic WGS)
+    assay_profile: Optional[AssayProfile] = Field(
         default=None,
-        description="Minimum read depth (defaults to 10 for WES, 15 for WGS)",
+        description="Primary clinical assay profile: germline_wes, germline_wgs, somatic_wes, or somatic_wgs",
     )
-    min_gq: int = Field(default=20, ge=0, le=99)
+    analysis_context: AnalysisContext = AnalysisContext.GERMLINE
+    seq_type: SequencingType = SequencingType.WES
+
+    # Stage 1: Technical QC (Auto-derived from assay_profile unless explicitly overridden)
+    min_dp: Optional[int] = Field(default=None, ge=1)
+    min_normal_dp: Optional[int] = Field(default=None, ge=1)
+    min_alt_reads: Optional[int] = Field(default=None, ge=1)
+    min_gq: Optional[int] = Field(default=None, ge=0, le=99)
+    min_tlod: float = Field(default=6.3, ge=0.0)
+    min_germq: float = Field(default=20.0, ge=0.0)
     het_ab_min: float = Field(default=0.25, ge=0.0, le=0.5)
     het_ab_max: float = Field(default=0.75, ge=0.5, le=1.0)
+    indel_ab_min: float = Field(default=0.20, ge=0.0, le=0.5)
+    indel_ab_max: float = Field(default=0.80, ge=0.5, le=1.0)
     hom_ab_min: float = Field(default=0.85, ge=0.5, le=1.0)
-    parent_ref_ab_max: float = Field(default=0.05, ge=0.0, le=0.25)
-    somatic_min_vaf: float = Field(default=0.05, ge=0.01, le=0.5)
-    somatic_min_dp: int = Field(default=20, ge=5)
-    somatic_max_normal_vaf: float = Field(default=0.02, ge=0.0, le=0.25)
+    parent_ref_ab_max: float = Field(default=0.02, ge=0.0, le=0.25)
+    parent_max_alt_reads: int = Field(default=1, ge=0)
+    somatic_min_vaf: Optional[float] = Field(default=None, ge=0.005, le=0.5)
+    somatic_min_dp: Optional[int] = Field(default=None, ge=5)
+    somatic_max_normal_vaf: Optional[float] = Field(default=None, ge=0.0, le=0.25)
     min_mq: float = Field(default=40.0, ge=0.0)
     max_fs_snv: float = Field(default=60.0, ge=0.0)
     max_fs_indel: float = Field(default=200.0, ge=0.0)
     max_sor_snv: float = Field(default=3.0, ge=0.0)
     max_sor_indel: float = Field(default=10.0, ge=0.0)
+    filter_orientation_artifacts: bool = True
+    filter_pon: bool = True
+    mask_giab_low_complexity: bool = True
 
     # Stage 2: Mode-Aware Population Allele Frequency
     dom_af_popmax: float = Field(default=0.0001, ge=0.0, le=1.0)
     dom_nhomalt_max: int = Field(default=0, ge=0)
     rec_af_popmax: float = Field(default=0.01, ge=0.0, le=1.0)
-    rec_nhomalt_max: int = Field(default=2, ge=0)
+    rec_nhomalt_max: int = Field(default=1, ge=0)
     singleton_dom_af_max: float = Field(default=0.00005, ge=0.0, le=1.0)
     singleton_dom_ac_max: int = Field(default=2, ge=0)
     somatic_germline_af_exclude: float = Field(default=0.01, ge=0.0, le=1.0)
+    somatic_tumor_only_af_exclude: float = Field(default=0.001, ge=0.0, le=1.0)
+    enable_founder_rescue: bool = True
+    enable_hotspot_whitelist: bool = True
 
     # Stage 3: Functional Consequence & Canonical Transcript
     require_mane_when_present: bool = True
     noncoding_gerp_min: float = Field(default=2.0)
     noncoding_phylop_min: float = Field(default=2.0)
 
-    # Stage 4: ClinGen-Calibrated In Silico & Gene Constraint (Pejaver 2022 + Walker 2023 + Bergquist 2025)
+    # Stage 4: ClinGen-Calibrated In Silico & Gene Constraint (Pejaver 2022, Walker 2023, Bergquist 2024/2025, gnomAD v4.1)
     revel_supporting: float = Field(default=0.644, ge=0.0, le=1.0)
     revel_moderate: float = Field(default=0.773, ge=0.0, le=1.0)
     revel_strong: float = Field(default=0.932, ge=0.0, le=1.0)
@@ -79,11 +102,14 @@ class PipelineConfig(BaseModel):
     revel_bp4_strong_max: float = Field(default=0.016, ge=0.0, le=1.0)
     revel_bp4_verystrong_max: float = Field(default=0.003, ge=0.0, le=1.0)
     alphamissense_min: float = Field(default=0.564, ge=0.0, le=1.0)
+    alphamissense_svi_supporting: float = Field(default=0.792, ge=0.0, le=1.0)
+    alphamissense_svi_moderate: float = Field(default=0.906, ge=0.0, le=1.0)
+    alphamissense_svi_strong: float = Field(default=0.972, ge=0.0, le=1.0)
     cadd_min: float = Field(default=20.0, ge=0.0)
     spliceai_sensitivity: float = Field(default=0.20, ge=0.0, le=1.0)
     spliceai_strict: float = Field(default=0.50, ge=0.0, le=1.0)
     spliceai_bp4_max: float = Field(default=0.10, ge=0.0, le=1.0)
-    loeuf_max: float = Field(default=0.35, ge=0.0)
+    loeuf_max: float = Field(default=0.60, ge=0.0, description="gnomAD v4.1 guidance <0.60 (legacy v2.1.1 <0.35)")
     pli_min: float = Field(default=0.90, ge=0.0, le=1.0)
 
     # Stage 5 & ClinGen SVI Evidence Controls
@@ -93,14 +119,9 @@ class PipelineConfig(BaseModel):
         default=True,
         description="True applies PS2 (confirmed maternity & paternity); False applies PM6 (assumed de novo)",
     )
-    pm2_supporting_only: bool = Field(
-        default=True,
-        description="ClinGen SVI (2020) downgrades PM2 to Supporting (+1 pt) by default",
-    )
-    disable_pp5_bp6: bool = Field(
-        default=True,
-        description="ClinGen SVI (2018) discontinued PP5/BP6 to prevent double-counting database assertions",
-    )
+    pm2_supporting_only: bool = True
+    disable_pp5_bp6: bool = True
+    estimated_tumor_purity: float = Field(default=0.60, ge=0.05, le=1.0)
 
     # Stage 6: Phenotype Ranking & Automated ACMG
     exomiser_score_min: float = Field(default=0.80, ge=0.0, le=1.0)
@@ -127,13 +148,58 @@ class PipelineConfig(BaseModel):
     gene_priority_bonus: float = Field(default=0.25, ge=0.0, le=1.0)
     relaxed_af_for_target_genes: bool = Field(
         default=False,
-        description="Allows target genes up to recessive AF (1%) even in dominant/singleton review for hypomorphic alleles",
+        description="Allows target genes up to recessive AF (1%) for hypomorphic alleles",
     )
+
+    def resolved_profile_id(self) -> str:
+        if self.assay_profile is not None:
+            return self.assay_profile.value
+        if self.analysis_context == AnalysisContext.SOMATIC:
+            return "somatic_wgs" if self.seq_type == SequencingType.WGS else "somatic_wes"
+        return "germline_wgs" if self.seq_type == SequencingType.WGS else "germline_wes"
+
+    def resolved_profile(self) -> AssayProfileSpec:
+        return ASSAY_PROFILES[self.resolved_profile_id()]
+
+    def effective_context(self) -> AnalysisContext:
+        if self.assay_profile is not None:
+            return AnalysisContext(self.resolved_profile().analysis_context)
+        return self.analysis_context
+
+    def effective_seq_type(self) -> SequencingType:
+        if self.assay_profile is not None:
+            return SequencingType(self.resolved_profile().seq_type)
+        return self.seq_type
 
     def effective_min_dp(self) -> int:
         if self.min_dp is not None:
             return self.min_dp
-        return 15 if self.seq_type == SequencingType.WGS else 10
+        return self.resolved_profile().min_dp
+
+    def effective_min_alt_reads(self) -> int:
+        if self.min_alt_reads is not None:
+            return self.min_alt_reads
+        return self.resolved_profile().min_alt_reads
+
+    def effective_min_gq(self) -> int:
+        if self.min_gq is not None:
+            return self.min_gq
+        return self.resolved_profile().min_gq
+
+    def effective_somatic_min_dp(self) -> int:
+        if self.somatic_min_dp is not None:
+            return self.somatic_min_dp
+        return self.resolved_profile().min_dp
+
+    def effective_somatic_min_vaf(self) -> float:
+        if self.somatic_min_vaf is not None:
+            return self.somatic_min_vaf
+        return self.resolved_profile().somatic_min_vaf
+
+    def effective_somatic_max_normal_vaf(self) -> float:
+        if self.somatic_max_normal_vaf is not None:
+            return self.somatic_max_normal_vaf
+        return self.resolved_profile().somatic_max_normal_vaf
 
 
 class SampleGenotype(BaseModel):
@@ -157,10 +223,21 @@ class VariantCandidate(BaseModel):
     variant_type: Literal["SNV", "INDEL"] = "SNV"
     source_schema: Literal["VEP", "ANNOVAR", "HYBRID"] = "VEP"
 
-    # Germline vs Somatic origin
+    # Germline vs Somatic origin & clonal context
     variant_origin: Literal["Germline", "Somatic", "Germline/Somatic"] = "Germline"
     tumor_vaf: Optional[float] = None
     normal_vaf: Optional[float] = None
+    normal_dp: Optional[int] = None
+    proband_alt_reads: Optional[int] = None
+    tlod: Optional[float] = None
+    germq: Optional[float] = None
+    orientation_artifact_flag: bool = False
+    pon_flag: bool = False
+    low_complexity_flag: bool = False
+    ccf_estimate: Optional[float] = None
+    clonality_label: Optional[str] = None
+    loh_flag: bool = False
+    hereditary_germline_flag: bool = False
 
     # Gene & Transcript (Stage 3)
     gene: str = "UNKNOWN"
@@ -187,6 +264,8 @@ class VariantCandidate(BaseModel):
     amp_tier_hint: Optional[str] = None
     cosmic_id: Optional[str] = None
     somatic_hotspot: bool = False
+    chip_flag: bool = False
+    founder_whitelist_rescue: bool = False
     biomarker_note: Optional[str] = None
 
     # Technical Metrics (Stage 1)
@@ -201,12 +280,16 @@ class VariantCandidate(BaseModel):
     mother_gt: Optional[str] = None
     mother_ab: Optional[float] = None
     mother_dp: Optional[int] = None
+    mother_alt_reads: Optional[int] = None
     father_gt: Optional[str] = None
     father_ab: Optional[float] = None
     father_dp: Optional[int] = None
+    father_alt_reads: Optional[int] = None
 
     # Population AF (Stage 2)
     af_popmax: Optional[float] = None
+    faf95: Optional[float] = None
+    non_cancer_af_popmax: Optional[float] = None
     nhomalt: Optional[int] = None
     ac_gnomad: Optional[int] = None
     track_dominant_pass: bool = False
@@ -215,12 +298,15 @@ class VariantCandidate(BaseModel):
     # In Silico & Constraint (Stage 4)
     revel: Optional[float] = None
     alphamissense: Optional[float] = None
+    alphamissense_calibrated_tier: Optional[str] = None
+    plddt_score: Optional[float] = None
     cadd: Optional[float] = None
     spliceai_max: Optional[float] = None
     gerp_rs: Optional[float] = None
     phylop100: Optional[float] = None
     loeuf: Optional[float] = None
     pli: Optional[float] = None
+    gnocchi_score: Optional[float] = None
     constrained_gene: bool = False
     clinvar_sig: Optional[str] = None
     omim_inheritance: Optional[str] = None
@@ -282,7 +368,7 @@ class SVCandidate(BaseModel):
     gnomad_sv_af: float = 0.0
     annotsv_class: int = 3
     acmg_label: str = "VUS"
-    sv_tier_id: str = "Class 3 (Tier III)"
+    sv_tier_id: str = "Class 3 / Tier III (VUS)"
     gene_of_interest_match: bool = False
     orthogonal_qc: str = "MLPA / qPCR recommended"
     passed_stage7: bool = False
@@ -335,6 +421,9 @@ class PipelineRunResponse(BaseModel):
     run_id: str
     timestamp_utc: str
     mode: Literal["trio", "singleton"]
+    assay_profile: str = "germline_wes"
+    assay_display_name: str = "Germline WES"
+    assay_benchmark_summary: str = ""
     analysis_context: AnalysisContext
     input_schema: Literal["VEP", "ANNOVAR", "HYBRID"]
     total_raw_variants: int

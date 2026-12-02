@@ -260,7 +260,11 @@ def _parse_sample_genotypes(
 
         role: str = "singleton"
         s_upper = sample_id.upper()
-        if ped.detected or ped.proband_id:
+        if not ped.detected and ("TUMOR" in s_upper or "TUMOUR" in s_upper):
+            role = "tumor"
+        elif not ped.detected and ("NORMAL" in s_upper or "BLOOD" in s_upper or "GERMLINE" in s_upper):
+            role = "normal"
+        elif ped.detected or ped.proband_id:
             if sample_id == ped.proband_id:
                 role = "proband"
             elif sample_id == ped.mother_id:
@@ -269,10 +273,6 @@ def _parse_sample_genotypes(
                 role = "father"
             else:
                 role = "other"
-        elif "TUMOR" in s_upper or "TUMOUR" in s_upper:
-            role = "tumor"
-        elif "NORMAL" in s_upper or "BLOOD" in s_upper or "GERMLINE" in s_upper:
-            role = "normal"
         elif len(sample_names) == 1:
             role = "singleton"
         elif idx == 0:
@@ -320,12 +320,13 @@ def parse_vcf(
         if len(cols) < 8:
             continue
 
-        chrom, pos_s, rsid_s, ref, alt_s, _qual, _flt, info_s = cols[:8]
+        chrom, pos_s, rsid_s, ref, alt_s, _qual, vcf_flt, info_s = cols[:8]
         fmt_str = cols[8] if len(cols) > 8 else "GT"
         sample_cols = cols[9:] if len(cols) > 9 else []
         pos = int(pos_s)
         rsid = None if rsid_s in {".", ""} else rsid_s
         info = _parse_info_field(info_s)
+        flt_upper = (vcf_flt or "").upper()
 
         csq_fields = _extract_vep_csq_fields(header_lines)
         has_csq = "CSQ" in info and bool(csq_fields)
@@ -427,6 +428,12 @@ def parse_vcf(
                 or info.get("gnomAD_genome_ALL")
                 or info.get("AF")
             )
+            faf95 = _safe_float(csq.get("faf95") or info.get("faf95") or info.get("gnomAD_faf95"))
+            non_cancer_af = _safe_float(
+                csq.get("gnomAD_non_cancer_AF_popmax")
+                or info.get("non_cancer_AF_popmax")
+                or info.get("gnomAD_non_cancer_AF")
+            )
             nhomalt = _safe_int(
                 csq.get("gnomAD_nhomalt")
                 or info.get("nhomalt")
@@ -444,6 +451,7 @@ def parse_vcf(
             alphamissense = _safe_float(
                 csq.get("AlphaMissense") or csq.get("am_pathogenicity") or info.get("AlphaMissense_score") or info.get("AlphaMissense")
             )
+            plddt_score = _safe_float(csq.get("pLDDT") or info.get("pLDDT") or info.get("AF2_pLDDT"))
             cadd = _safe_float(csq.get("CADD_PHRED") or info.get("CADD_phred") or info.get("CADD"))
             splice_vals = [
                 _safe_float(csq.get("SpliceAI_pred_DS_AG") or info.get("SpliceAI_pred_DS_AG")),
@@ -461,12 +469,36 @@ def parse_vcf(
             )
             loeuf = _safe_float(csq.get("LOEUF") or csq.get("gnomAD_LOEUF") or info.get("LOEUF") or info.get("gnomAD_LOEUF"))
             pli = _safe_float(csq.get("pLI") or info.get("pLI") or info.get("gnomAD_pLI"))
+            gnocchi_score = _safe_float(csq.get("Gnocchi") or info.get("Gnocchi") or info.get("GNOCCHI"))
             loftee = (csq.get("LoF") or info.get("LoF") or info.get("LOFTEE") or "").strip() or None
 
-            # Technical INFO metrics
-            mq = _safe_float(info.get("MQ"))
+            # Technical INFO metrics (Germline + Somatic Mutect2/artifact flags)
+            mq = _safe_float(info.get("MQ") or info.get("MMQ"))
             fs = _safe_float(info.get("FS"))
             sor = _safe_float(info.get("SOR"))
+            tlod = _safe_float(info.get("TLOD"))
+            germq = _safe_float(info.get("GERMQ"))
+            orientation_artifact = (
+                "ORIENTATION" in flt_upper
+                or "STRAND_BIAS" in flt_upper
+                or info.get("OB_ARTIFACT") in {"1", "true", "TRUE"}
+                or info.get("F1R2_BIAS") in {"1", "true", "TRUE"}
+                or info.get("OXOG") in {"1", "true", "TRUE"}
+            )
+            pon_flag = (
+                "PANEL_OF_NORMALS" in flt_upper
+                or "PON" in flt_upper.split(";")
+                or info.get("PON") in {"1", "true", "TRUE"}
+            )
+            low_complexity = (
+                "LCR" in flt_upper
+                or "SEGDUP" in flt_upper
+                or info.get("LCR") in {"1", "true", "TRUE"}
+                or info.get("SEGDUP") in {"1", "true", "TRUE"}
+                or info.get("GIAB_DIFFICULT") in {"1", "true", "TRUE"}
+            )
+            loh_flag = info.get("LOH") in {"1", "true", "TRUE"} or info.get("CN_LOH") in {"1", "true", "TRUE"}
+            ccf_val = _safe_float(info.get("CCF"))
 
             clinvar_sig = (csq.get("CLIN_SIG") or info.get("CLNSIG") or info.get("ClinVar_SIG") or "").strip() or None
             omim_inh = (csq.get("OMIM_INH") or info.get("OMIM_INH") or info.get("OMIM_mode") or "").strip() or None
@@ -478,12 +510,11 @@ def parse_vcf(
             is_somatic_flag = info.get("SOMATIC") in {"1", "true", "TRUE", "True"} or raw_origin == "somatic"
             tumor_vaf = _safe_float(info.get("TUMOR_VAF")) or (tumor_sg.ab if tumor_sg else None)
             normal_vaf = _safe_float(info.get("NORMAL_VAF")) or (normal_sg.ab if normal_sg else None)
+            normal_dp = _safe_int(info.get("NORMAL_DP")) or (normal_sg.dp if normal_sg else None)
             if is_somatic_flag or (tumor_sg is not None and (normal_sg is None or (normal_sg.ab is not None and normal_sg.ab <= 0.02))):
                 variant_origin = "Somatic"
             elif raw_origin in {"germline/somatic", "dual"}:
                 variant_origin = "Germline/Somatic"
-            elif proband_sg and proband_sg.ab is not None and proband_sg.ab < 0.22 and not is_somatic_flag and tumor_sg is None:
-                variant_origin = "Germline"
             else:
                 variant_origin = "Germline"
 
@@ -502,6 +533,15 @@ def parse_vcf(
                     variant_origin=variant_origin,  # type: ignore[arg-type]
                     tumor_vaf=tumor_vaf,
                     normal_vaf=normal_vaf,
+                    normal_dp=normal_dp,
+                    proband_alt_reads=proband_sg.ad_alt if proband_sg else None,
+                    tlod=tlod,
+                    germq=germq,
+                    orientation_artifact_flag=orientation_artifact,
+                    pon_flag=pon_flag,
+                    low_complexity_flag=low_complexity,
+                    ccf_estimate=ccf_val,
+                    loh_flag=loh_flag,
                     gene=gene,
                     transcript=transcript,
                     mane_select=mane_select,
@@ -536,20 +576,26 @@ def parse_vcf(
                     mother_gt=mother_sg.gt if mother_sg else None,
                     mother_ab=mother_sg.ab if mother_sg else None,
                     mother_dp=mother_sg.dp if mother_sg else None,
+                    mother_alt_reads=mother_sg.ad_alt if mother_sg else None,
                     father_gt=father_sg.gt if father_sg else None,
                     father_ab=father_sg.ab if father_sg else None,
                     father_dp=father_sg.dp if father_sg else None,
+                    father_alt_reads=father_sg.ad_alt if father_sg else None,
                     af_popmax=af_popmax,
+                    faf95=faf95,
+                    non_cancer_af_popmax=non_cancer_af,
                     nhomalt=nhomalt,
                     ac_gnomad=ac_gnomad,
                     revel=revel,
                     alphamissense=alphamissense,
+                    plddt_score=plddt_score,
                     cadd=cadd,
                     spliceai_max=spliceai_max,
                     gerp_rs=gerp_rs,
                     phylop100=phylop100,
                     loeuf=loeuf,
                     pli=pli,
+                    gnocchi_score=gnocchi_score,
                     constrained_gene=False,
                     clinvar_sig=clinvar_sig,
                     omim_inheritance=omim_inh,

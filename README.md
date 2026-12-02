@@ -1,25 +1,27 @@
-# VarPrio — Dual-Mode Human Variant Prioritization Platform (FastAPI)
+# VarPrio — Assay-Calibrated Human Variant Prioritization Platform (FastAPI)
 
-Production-grade **8-stage human variant prioritization platform** supporting both **Family Trios (`.ped`)** and **Singletons** starting directly from **VEP (`CSQ`)** or **ANNOVAR (`Func.refGene`)** annotated VCF files.
+Production-grade **8-stage clinical variant prioritization platform** calibrated across **4 assay workflows** (**Germline WES**, **Germline WGS**, **Somatic WES**, **Somatic WGS**) starting directly from **VEP (`CSQ`)** or **ANNOVAR (`Func.refGene`)** annotated VCF files.
 
 ## Key Capabilities
-- **Dual-Mode Switching (Stages 1–8)**: Automatically activates **Stage 5A (Trio Segregation: De Novo, AR Hom, Trans Comp-Het, X-Linked)** when a `.ped` file is supplied, or **Stage 5B (Singleton Zygosity & WhatsHap Phasing Flagging)** when no `.ped` is present.
-- **Unified VEP / ANNOVAR Schema Harmonizer**: Parses `##INFO=<ID=CSQ>` dynamically or ANNOVAR flat keys (`Func.refGene`, `ExonicFunc.refGene`, `AF_popmax`, `REVEL_score`, `AlphaMissense_score`, `CADD_phred`, `SpliceAI_DS_max`, `LOEUF`, `pLI`, `MANE_SELECT`, `CLNSIG`).
-- **Gene-of-Interest Selection Optimizer**: Boost priority, rank target panel first alongside novel P/LP hits, filter strictly to target genes, or relax AF up to 1% for hypomorphic alleles—all with instant live re-optimization.
-- **Publication-Grade High-Res Exports**: Export any of the 8 analytical figures (plus a 6-panel master composite) as **PNG (300/600 DPI)**, **Vector PDF**, **Lossless LZW TIFF (300/600 DPI)**, **Multi-Page Clinical PDF Report**, or **CSV / TSV / JSON**.
-- **Stage 7 & 8 Integration**: Supports **AnnotSV** SV/CNV filtering, automated pseudogene/read-end bias IGV QC, Sanger confirmation rules, and **DROP (OUTRIDER + FRASER)** RNA-seq PS3 upgrades.
+- **4-Assay Automatic Benchmark Calibration**:
+  - **Germline WES**: `DP ≥ 15x` (`AD ≥ 4`), `GQ ≥ 20`, `Het AB 0.25–0.75` (`0.20–0.80` indels), parental `AB ≤ 0.02` (`AD ≤ 1`), `gnomAD v4.1 LOEUF < 0.60` (AD priority only), ClinGen SVI Class 1–5.
+  - **Germline WGS**: `DP ≥ 10x` (`AD ≥ 3`) at 30x PCR-free coverage, GIAB low-complexity/SegDup masking, non-coding `PhyloP > 2.0`, `Gnocchi` constraint, `SpliceAI ≥ 0.20 / 0.50`, multi-kb WhatsHap phasing.
+  - **Somatic WES**: Tumor `DP ≥ 30x` (`VAF ≥ 5%`, or `≥ 1.5%` at `≥ 200x`), Normal `DP ≥ 15x` (`VAF ≤ 2%`), Mutect2 `TLOD ≥ 6.3` & `GERMQ ≥ 20` (no diploid GQ), `F1R2/F2R1` & PoN filters, Hotspot/CHIP awareness, CCF/LOH & Dual-Axis VICC Oncogenicity + AMP/ASCO/CAP Tiers I–IV.
+  - **Somatic WGS**: Tumor `DP ≥ 20x` (`AD ≥ 3`), Normal `VAF ≤ 1%`, PoN + LCR masking, non-coding *TERT* promoter drivers (`c.-124C>T`, `c.-146C>T`), CCF/LOH, and TMB/MSI/HRD genomic signatures.
+- **ClinGen SVI Rules Enforced**: Strict `PM2_Supporting (+1)` cap, `PP5/BP6` removed (ClinVar shown as informational badge only), Pejaver REVEL & Bergquist AlphaMissense calibrated tiers, Walker RNA `PVS1_Strength(RNA)` independence, and `PP1 + PP4 ≤ +5` cap.
+- **Publication Quality Exports**: Export any of the 8 analytical figures (plus a 6-panel master composite) as **Publication Quality PNG**, **Vector PDF**, **Lossless LZW TIFF**, **Multi-Page Clinical PDF Report**, or **CSV / TSV / JSON**.
 
 ---
 
 ## Run & Test Locally
 
-### Using WSL Ubuntu (Preconfigured on this machine)
+### Using WSL Ubuntu
 ```powershell
 .\start_local_wsl.ps1
 ```
 Then open **http://localhost:8000** (Swagger API docs at **http://localhost:8000/docs**).
 
-### Standard Python 3.12 (Linux/macOS/Windows)
+### Standard Python 3.12
 ```bash
 cd backend
 python -m venv .venv
@@ -28,19 +30,3 @@ pip install -r requirements.txt
 pytest -v
 uvicorn app.main:app --reload --port 8000
 ```
-
----
-
-## Free Cloud Hosting & GitHub + Netlify CI/CD Architecture
-
-Because **Netlify** is a static/JS serverless platform (it does not run persistent Python FastAPI + Matplotlib/ReportLab containers), deploy cleanly with this free split:
-
-1. **GitHub (`main`)**: Push this repository to GitHub. `.github/workflows/ci-cd.yml` automatically runs `pytest` and validates the Docker build on every push.
-2. **Frontend → Netlify (Free)**:
-   - Connect your GitHub repo to Netlify (`netlify.toml` automatically publishes `frontend/`).
-   - Or add `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` to GitHub Repository Secrets for automated GitHub Actions deployment.
-3. **Backend (FastAPI + Visualizations) → Free Docker Platforms**:
-   - **Option A (Recommended): Hugging Face Spaces (Docker)** — Free **16 GB RAM / 2 vCPU**, zero cold-start issues for Matplotlib/ReportLab, supports our `Dockerfile` directly on port `7860`.
-   - **Option B: Render (Free Web Service)** — Uses the included `render.yaml` + `Dockerfile`.
-   - **Option C: Koyeb (Free Tier)** — Deploys directly from GitHub `Dockerfile`.
-4. **Connect Netlify UI to Backend**: Open your Netlify site, click **API Endpoint** in the top bar, and paste your live FastAPI URL (e.g., `https://username-varprio.hf.space`).

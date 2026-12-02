@@ -1,14 +1,69 @@
-// VarPrio Dual-Mode Germline & Somatic Variant Prioritization Workbench Controller
+// VarPrio Assay-Calibrated Variant Prioritization Workbench Controller
 
 let CURRENT_RUN = null;
 let ACTIVE_CHART_ID = "composite_summary";
+let SELECTED_ASSAY = null;
 
-const BACKEND_URL = "https://varprio-fastapi-backend.onrender.com";
+const REMOTE_BACKEND_URL = "https://varprio-fastapi-backend.onrender.com";
+const BACKEND_URL =
+  window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? ""
+    : REMOTE_BACKEND_URL;
+
+const ASSAY_DEFAULTS = {
+  germline_wes: {
+    display_name: "Germline WES",
+    min_dp: 15,
+    min_gq: 20,
+    parent_ref_ab_max: 0.02,
+    somatic_min_vaf: 0.05,
+    dom_af_popmax: 0.0001,
+    rec_af_popmax: 0.01,
+    loeuf_max: 0.60,
+    summary:
+      "Germline WES: DP≥15x (AD≥4), GQ≥20, Het AB 0.25–0.75 (0.20–0.80 indels), Parent Ref AB≤0.02 (AD≤1), gnomAD v4.1 LOEUF<0.60 (AD priority), ClinGen SVI Class 1–5.",
+  },
+  germline_wgs: {
+    display_name: "Germline WGS",
+    min_dp: 10,
+    min_gq: 20,
+    parent_ref_ab_max: 0.02,
+    somatic_min_vaf: 0.05,
+    dom_af_popmax: 0.0001,
+    rec_af_popmax: 0.01,
+    loeuf_max: 0.60,
+    summary:
+      "Germline WGS (30x PCR-free): DP≥10x (AD≥3), GQ≥20, GIAB LCR/SegDup masking, non-coding PhyloP>2.0 + Gnocchi + SpliceAI≥0.20/0.50, multi-kb WhatsHap phasing.",
+  },
+  somatic_wes: {
+    display_name: "Somatic WES",
+    min_dp: 30,
+    min_gq: 0,
+    parent_ref_ab_max: 0.02,
+    somatic_min_vaf: 0.05,
+    dom_af_popmax: 0.001,
+    rec_af_popmax: 0.01,
+    loeuf_max: 0.60,
+    summary:
+      "Somatic WES (SEQC2): Tumor DP≥30x (AD≥4), TLOD≥6.3 & GERMQ≥20 (no diploid GQ), VAF≥0.05 (≥0.015 at ≥200x), F1R2/PoN filters, Hotspot/CHIP + CCF/LOH + VICC/AMP Tier I–IV.",
+  },
+  somatic_wgs: {
+    display_name: "Somatic WGS",
+    min_dp: 20,
+    min_gq: 0,
+    parent_ref_ab_max: 0.01,
+    somatic_min_vaf: 0.05,
+    dom_af_popmax: 0.001,
+    rec_af_popmax: 0.01,
+    loeuf_max: 0.60,
+    summary:
+      "Somatic WGS (60–90x): Tumor DP≥20x (AD≥3), Normal VAF≤0.01, PoN + LCR masking, non-coding TERT promoter drivers, CCF/LOH & TMB/MSI/HRD signatures + Tier I–IV.",
+  },
+};
 
 function apiUrl(path) {
   return `${BACKEND_URL}${path}`;
 }
-
 
 async function pingBackend() {
   const pill = document.getElementById("apiStatusPill");
@@ -27,6 +82,31 @@ async function pingBackend() {
   }
 }
 
+function selectAssayProfile(profileId, applyDefaults = true) {
+  if (!ASSAY_DEFAULTS[profileId]) return;
+  SELECTED_ASSAY = profileId;
+
+  document.querySelectorAll(".assay-card").forEach((card) => {
+    const match = card.dataset.assay === profileId;
+    card.classList.toggle("selected", match);
+    const radio = card.querySelector("input[type='radio']");
+    if (radio) radio.checked = match;
+  });
+
+  const spec = ASSAY_DEFAULTS[profileId];
+  document.getElementById("assayBenchmarkNote").innerHTML = `<strong>${spec.display_name} Active:</strong> ${spec.summary}`;
+
+  if (applyDefaults) {
+    document.getElementById("minDp").value = spec.min_dp;
+    document.getElementById("minGq").value = spec.min_gq;
+    document.getElementById("parentAbMax").value = spec.parent_ref_ab_max;
+    document.getElementById("somaticMinVaf").value = spec.somatic_min_vaf;
+    document.getElementById("domAf").value = spec.dom_af_popmax;
+    document.getElementById("recAf").value = spec.rec_af_popmax;
+    document.getElementById("loeufMax").value = spec.loeuf_max;
+  }
+}
+
 function collectConfig() {
   const rawGenes = document.getElementById("targetGenesInput").value || "";
   const targetGenes = rawGenes
@@ -34,25 +114,27 @@ function collectConfig() {
     .map((g) => g.trim().toUpperCase())
     .filter(Boolean);
 
+  const profileId = SELECTED_ASSAY || "germline_wes";
+  const isSomatic = profileId.startsWith("somatic");
+  const isWgs = profileId.endsWith("wgs");
+
   return {
-    analysis_context: document.getElementById("analysisContext").value,
-    seq_type: document.getElementById("seqType").value,
+    assay_profile: profileId,
+    analysis_context: isSomatic ? "somatic" : "germline",
+    seq_type: isWgs ? "WGS" : "WES",
     force_mode: document.getElementById("forceMode").value,
-    pm2_supporting_only: document.getElementById("pm2SupportingOnly").checked,
-    disable_pp5_bp6: document.getElementById("disablePp5Bp6").checked,
-    parentage_confirmed: document.getElementById("parentageConfirmed").checked,
-    min_gq: parseInt(document.getElementById("minGq").value || "20", 10),
-    parent_ref_ab_max: parseFloat(document.getElementById("parentAbMax").value || "0.05"),
+    min_dp: parseInt(document.getElementById("minDp").value || (isSomatic ? "30" : "15"), 10),
+    min_gq: parseInt(document.getElementById("minGq").value || (isSomatic ? "0" : "20"), 10),
+    parent_ref_ab_max: parseFloat(document.getElementById("parentAbMax").value || "0.02"),
     somatic_min_vaf: parseFloat(document.getElementById("somaticMinVaf").value || "0.05"),
-    somatic_min_dp: parseInt(document.getElementById("somaticMinDp").value || "20", 10),
+    estimated_tumor_purity: parseFloat(document.getElementById("tumorPurity").value || "0.60"),
     dom_af_popmax: parseFloat(document.getElementById("domAf").value || "0.0001"),
     rec_af_popmax: parseFloat(document.getElementById("recAf").value || "0.01"),
     revel_supporting: parseFloat(document.getElementById("revelMin").value || "0.644"),
-    revel_moderate: parseFloat(document.getElementById("revelMod").value || "0.773"),
     spliceai_sensitivity: parseFloat(document.getElementById("spliceaiMin").value || "0.20"),
-    loeuf_max: parseFloat(document.getElementById("loeufMax").value || "0.35"),
+    loeuf_max: parseFloat(document.getElementById("loeufMax").value || "0.60"),
     exomiser_score_min: parseFloat(document.getElementById("exomiserMin").value || "0.80"),
-    rna_dpsi_min: parseFloat(document.getElementById("rnaDpsiMin").value || "0.30"),
+    parentage_confirmed: document.getElementById("parentageConfirmed").checked,
     target_genes: targetGenes,
     gene_optimization_mode: document.getElementById("geneOptMode").value,
     gene_priority_bonus: parseFloat(document.getElementById("genePriorityBonus").value || "0.25"),
@@ -60,18 +142,31 @@ function collectConfig() {
   };
 }
 
-async function runPipelineRequest({ presetCohort = null } = {}) {
+async function runPipelineRequest({ presetCohort = null, assayOverride = null } = {}) {
+  if (assayOverride) {
+    selectAssayProfile(assayOverride, true);
+  }
+
+  if (!presetCohort) {
+    const vcf = document.getElementById("vcfFile").files[0];
+    if (!vcf) {
+      alert("Please select an annotated VCF file (.vcf / .vcf.gz) or launch a Reference Clinical Cohort.");
+      return;
+    }
+    if (!SELECTED_ASSAY) {
+      alert("Please select the assay classification for your VCF: Germline WES, Germline WGS, Somatic WES, or Somatic WGS.");
+      return;
+    }
+  }
+
   const fd = new FormData();
+  fd.append("assay_profile", SELECTED_ASSAY || "germline_wes");
   fd.append("config_json", JSON.stringify(collectConfig()));
 
   if (presetCohort) {
     fd.append("preset_cohort", presetCohort);
   } else {
     const vcf = document.getElementById("vcfFile").files[0];
-    if (!vcf) {
-      alert("Please select an annotated VCF file (.vcf / .vcf.gz) or load a Reference Clinical Cohort.");
-      return;
-    }
     fd.append("vcf_file", vcf);
     const ped = document.getElementById("pedFile").files[0];
     const hpoFile = document.getElementById("hpoFile").files[0];
@@ -104,6 +199,9 @@ async function runPipelineRequest({ presetCohort = null } = {}) {
 
 async function reoptimizeCurrentRun() {
   if (!CURRENT_RUN) return;
+  if (!SELECTED_ASSAY) {
+    selectAssayProfile(CURRENT_RUN.assay_profile, false);
+  }
   setLoading(true);
   try {
     const res = await fetch(apiUrl(`/api/pipeline/reoptimize/${CURRENT_RUN.run_id}`), {
@@ -165,7 +263,12 @@ function renderAll(run) {
   document.getElementById("resultsContainer").classList.remove("hidden");
   document.getElementById("btnReoptimize").disabled = false;
 
+  if (run.assay_profile && SELECTED_ASSAY !== run.assay_profile) {
+    selectAssayProfile(run.assay_profile, false);
+  }
+
   renderKpis(run);
+  renderAssayBanner(run);
   renderFunnel(run);
   renderVariants(run);
   renderGeneSummary(run);
@@ -181,13 +284,15 @@ function renderAll(run) {
 function renderKpis(run) {
   const s = run.summary_stats || {};
   const oosSub = run.out_of_scope_label ? run.out_of_scope_label : `Raw: ${run.total_raw_variants} (All In-Scope)`;
+  const isSomatic = run.analysis_context === "somatic";
   const kpis = [
-    { label: "Mode & Scope", val: `${run.mode.toUpperCase()} / ${run.analysis_context.toUpperCase()}`, sub: run.pedigree.detected ? `Proband: ${run.pedigree.proband_id}` : "Singleton / Tumor-Normal" },
+    { label: "Assay Profile", val: run.assay_display_name || run.analysis_context.toUpperCase(), sub: `${run.mode.toUpperCase()} • ${run.input_schema}` },
     { label: "In-Scope Funnel", val: `${run.in_scope_variants_count} → ${run.prioritized_count}`, sub: oosSub },
     { label: "Prioritized Variants", val: `SNVs: ${run.prioritized_count} | SVs: ${run.sv_prioritized_count || 0}`, sub: `Germline: ${s.germline_count || 0} | Somatic: ${s.somatic_count || 0}` },
-    { label: "Class 5/4 (P/LP)", val: `${(s.pathogenic_count || 0) + (s.likely_pathogenic_count || 0)}`, sub: `${s.vus_count || 0} Class 3 VUS` },
-    { label: "Somatic Tier I / II", val: `${s.tier_1_count || 0} / ${s.tier_2_count || 0}`, sub: "AMP/ASCO/CAP Actionable" },
-    { label: "Target / RNA / Sanger", val: `${s.target_gene_hits || 0} / ${s.rna_ps3_upgraded_count || 0} / ${s.sanger_required_count || 0}`, sub: "Targets / PS3 / Sanger QC" },
+    isSomatic
+      ? { label: "Somatic Tier I / II", val: `${s.tier_1_count || 0} / ${s.tier_2_count || 0}`, sub: "AMP/ASCO/CAP Actionable" }
+      : { label: "Class 5/4 (P/LP)", val: `${(s.pathogenic_count || 0) + (s.likely_pathogenic_count || 0)}`, sub: `${s.vus_count || 0} Class 3 VUS` },
+    { label: "Target / RNA / Sanger", val: `${s.target_gene_hits || 0} / ${s.rna_ps3_upgraded_count || 0} / ${s.sanger_required_count || 0}`, sub: "Targets / PS3 / Orthogonal QC" },
   ];
   document.getElementById("kpiStrip").innerHTML = kpis
     .map(
@@ -198,6 +303,17 @@ function renderKpis(run) {
       </div>`
     )
     .join("");
+}
+
+function renderAssayBanner(run) {
+  const banner = document.getElementById("assayBanner");
+  const sig = (run.summary_stats || {}).somatic_signatures || {};
+  let html = `<strong>${run.assay_display_name} Calibration:</strong> ${run.assay_benchmark_summary || ""}`;
+  if (run.analysis_context === "somatic" && sig.msi_status) {
+    html += `<div class="mt-xs"><strong>Oncology Genomic Signatures:</strong> Driver Burden = ${sig.somatic_driver_burden} | ${sig.msi_status} | ${sig.hrd_status}${sig.chip_flagged_genes && sig.chip_flagged_genes.length ? ` | CHIP Warning: ${sig.chip_flagged_genes.join(", ")}` : ""}</div>`;
+  }
+  banner.innerHTML = html;
+  banner.classList.remove("hidden");
 }
 
 function renderFunnel(run) {
@@ -235,7 +351,7 @@ function renderVariants(run) {
       }
     }
     if (search) {
-      const hay = `${v.gene} ${v.variant_id} ${v.consequence} ${v.primary_inheritance} ${v.acmg_class} ${v.unified_tier_id} ${v.biomarker_note || ""}`.toLowerCase();
+      const hay = `${v.gene} ${v.variant_id} ${v.consequence} ${v.primary_inheritance} ${v.phasing_note || ""} ${v.acmg_class} ${v.unified_tier_id} ${v.biomarker_note || ""}`.toLowerCase();
       if (!hay.includes(search)) return false;
     }
     return true;
@@ -244,9 +360,10 @@ function renderVariants(run) {
   const rowsHtml = filtered.map((v, idx) => {
     const targetBadge = v.gene_of_interest_match ? `<span class="badge badge-target">★ TARGET</span>` : "";
     const ps3Badge = v.ps3_upgraded ? `<span class="badge badge-ps3">${v.ps3_strength || "PS3+"}</span>` : "";
+    const chipBadge = v.chip_flag ? `<span class="badge badge-chip">CHIP?</span>` : "";
     const clinvarBadge = v.clinvar_sig ? `<br/><small>ClinVar (Info): ${v.clinvar_sig}</small>` : "";
     const sangerBadge = v.sanger_required
-      ? `<span class="badge badge-sanger" title="${v.sanger_reasons.join("; ")}">Sanger</span>`
+      ? `<span class="badge badge-sanger" title="${v.sanger_reasons.join("; ")}">Orthogonal QC</span>`
       : `<span class="badge badge-pass">NGS OK</span>`;
     const afTxt = v.af_popmax !== null && v.af_popmax !== undefined ? v.af_popmax.toExponential(1) : "0";
     const gtTxt = `P:${v.proband_gt} DP=${v.proband_dp ?? "?"} AB=${v.proband_ab ?? "?"}` +
@@ -263,7 +380,7 @@ function renderVariants(run) {
 
     return `<tr class="clickable-row" onclick="showVariantDetail('${v.variant_id}')">
       <td>${idx + 1}</td>
-      <td><strong>${v.gene}</strong> ${targetBadge}</td>
+      <td><strong>${v.gene}</strong> ${targetBadge} ${chipBadge}</td>
       <td>${originBadge(v.variant_origin)}</td>
       <td class="mono">${v.variant_id}${v.hgvsp ? `<br/><small>${v.hgvsp}</small>` : ""}</td>
       <td>${v.consequence}<br/><small>${v.mane_select || v.transcript || ""}</small></td>
@@ -277,7 +394,6 @@ function renderVariants(run) {
     </tr>`;
   });
 
-  // Append passing Stage 7 SV/CNV candidates directly into Prioritized Variants table
   const passingSvs = (run.sv_candidates || []).filter((sv) => {
     if (!sv.passed_stage7) return false;
     if (originFlt !== "ALL" && originFlt !== "SV/CNV") return false;
@@ -322,26 +438,28 @@ function showVariantDetail(variantId) {
     <div class="detail-box">
       <h4>Stage 1–2: Technical QC &amp; AF</h4>
       <div>Origin: ${v.variant_origin} | Tumor VAF=${v.tumor_vaf ?? "—"} | Normal VAF=${v.normal_vaf ?? "—"}</div>
-      <div>Proband: ${v.proband_gt} | DP=${v.proband_dp} | GQ=${v.proband_gq} | AB=${v.proband_ab}</div>
-      <div>MQ=${v.mq} | FS=${v.fs} | SOR=${v.sor} | AF_popmax=${v.af_popmax ?? 0}</div>
+      <div>Proband: ${v.proband_gt} | DP=${v.proband_dp} | GQ=${v.proband_gq ?? "—"} | AB=${v.proband_ab}</div>
+      <div>TLOD=${v.tlod ?? "—"} | GERMQ=${v.germq ?? "—"} | MQ=${v.mq} | FS=${v.fs} | SOR=${v.sor}</div>
+      <div>AF_popmax=${v.af_popmax ?? 0} | Founder Rescue=${v.founder_whitelist_rescue} | CHIP=${v.chip_flag}</div>
     </div>
     <div class="detail-box">
       <h4>Stage 3–4: Transcript &amp; ClinGen In Silico</h4>
       <div>Consequence: ${v.consequence} (${v.impact}) | MANE: ${v.mane_select || "—"}</div>
-      <div>REVEL=${v.revel ?? "—"} | AlphaMiss=${v.alphamissense ?? "—"} | CADD=${v.cadd ?? "—"}</div>
-      <div>SpliceAI=${v.spliceai_max ?? "—"} | LOEUF=${v.loeuf ?? "—"} | pLI=${v.pli ?? "—"}</div>
+      <div>REVEL=${v.revel ?? "—"} | AlphaMiss=${v.alphamissense ?? "—"} (${v.alphamissense_calibrated_tier || "—"})</div>
+      <div>CADD=${v.cadd ?? "—"} | SpliceAI=${v.spliceai_max ?? "—"} | PhyloP=${v.phylop100 ?? "—"}</div>
+      <div>gnomAD v4.1 LOEUF=${v.loeuf ?? "—"} | pLI=${v.pli ?? "—"} | Gnocchi=${v.gnocchi_score ?? "—"}</div>
     </div>
     <div class="detail-box">
-      <h4>Stage 5–6: ClinGen SVI ACMG &amp; Somatic Tier</h4>
+      <h4>Stage 5–6: ClinGen SVI, Clonality &amp; Tier</h4>
       <div>ACMG: ${v.acmg_tier_id} (${v.acmg_points} pts, Post. Prob ${v.acmg_posterior_prob})</div>
-      <div>Criteria: ${v.acmg_criteria.join(", ")}</div>
-      <div>ClinVar (Info Only): ${v.clinvar_sig || "—"}</div>
+      <div>Criteria: ${v.acmg_criteria.join(", ")} | ClinVar (Info): ${v.clinvar_sig || "—"}</div>
       <div>Somatic Tier: ${v.somatic_tier_id || "—"} (${v.somatic_oncogenicity || "N/A"}) ${v.vicc_criteria.length ? " | VICC: " + v.vicc_criteria.join(", ") : ""}</div>
+      <div>CCF≈${v.ccf_estimate ?? "—"} (${v.clonality_label || "—"}) | 2-Hit LOH=${v.loh_flag}</div>
       <div>Independence Audit: ${v.acmg_independence_notes.join(" ; ") || "No overlapping evidence conflicts"}</div>
     </div>
     <div class="detail-box">
       <h4>Stage 7–8: Lab QC &amp; Multi-Omics</h4>
-      <div>Sanger Required: ${v.sanger_required ? v.sanger_reasons.join("; ") : "No (NGS high-confidence)"}</div>
+      <div>Orthogonal QC Required: ${v.sanger_required ? v.sanger_reasons.join("; ") : "No (NGS high-confidence)"}</div>
       <div>Biomarker / COSMIC: ${v.biomarker_note || "—"} ${v.cosmic_id ? "(" + v.cosmic_id + ")" : ""}</div>
       <div>RNA OUTRIDER Z=${v.rna_z_score ?? "—"} | FRASER ΔΨ=${v.rna_dpsi ?? "—"} | FDR=${v.rna_fdr ?? "—"}</div>
       <div>PS3 Strength: ${v.ps3_strength || "—"} | GeneMatcher Eligible: ${v.genematcher_eligible}</div>
@@ -397,7 +515,7 @@ function selectViz(chartId) {
 function renderAudit(run) {
   const svBody = document.querySelector("#svTable tbody");
   if (!run.sv_candidates.length) {
-    svBody.innerHTML = `<tr><td colspan="8">No SV/CNV candidates provided. Upload an AnnotSV TSV or load a reference Trio / Oncology cohort.</td></tr>`;
+    svBody.innerHTML = `<tr><td colspan="8">No SV/CNV candidates provided. Upload an AnnotSV TSV or load a reference cohort.</td></tr>`;
   } else {
     svBody.innerHTML = run.sv_candidates
       .map(
@@ -451,9 +569,28 @@ function exportTable(format) {
 document.addEventListener("DOMContentLoaded", () => {
   pingBackend();
 
-  document.getElementById("btnCohortTrio").addEventListener("click", () => runPipelineRequest({ presetCohort: "trio_vep" }));
-  document.getElementById("btnCohortSingleton").addEventListener("click", () => runPipelineRequest({ presetCohort: "singleton_annovar" }));
-  document.getElementById("btnCohortSomatic").addEventListener("click", () => runPipelineRequest({ presetCohort: "somatic_oncology" }));
+  document.querySelectorAll(".assay-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      selectAssayProfile(card.dataset.assay, true);
+    });
+  });
+
+  document.getElementById("btnCohortGermlineWesTrio").addEventListener("click", () =>
+    runPipelineRequest({ presetCohort: "trio_vep", assayOverride: "germline_wes" })
+  );
+  document.getElementById("btnCohortGermlineWesSingleton").addEventListener("click", () =>
+    runPipelineRequest({ presetCohort: "singleton_annovar", assayOverride: "germline_wes" })
+  );
+  document.getElementById("btnCohortGermlineWgs").addEventListener("click", () =>
+    runPipelineRequest({ presetCohort: "germline_wgs", assayOverride: "germline_wgs" })
+  );
+  document.getElementById("btnCohortSomaticWes").addEventListener("click", () =>
+    runPipelineRequest({ presetCohort: "somatic_wes", assayOverride: "somatic_wes" })
+  );
+  document.getElementById("btnCohortSomaticWgs").addEventListener("click", () =>
+    runPipelineRequest({ presetCohort: "somatic_wgs", assayOverride: "somatic_wgs" })
+  );
+
   document.getElementById("btnRunCustom").addEventListener("click", () => runPipelineRequest());
   document.getElementById("btnReoptimize").addEventListener("click", reoptimizeCurrentRun);
 

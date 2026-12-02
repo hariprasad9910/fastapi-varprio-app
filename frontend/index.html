@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VarPrio — Dual-Mode Germline &amp; Somatic Variant Prioritization Platform</title>
+  <title>VarPrio — Germline &amp; Somatic (WES / WGS) Variant Prioritization Platform</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -12,7 +12,7 @@
       <div class="brand-badge">8-STAGE</div>
       <div>
         <h1>VarPrio Clinical Variant Prioritization Engine</h1>
-        <p>Unified VEP / ANNOVAR • Trio &amp; Singleton • Germline Class 1–5 &amp; Somatic Tier I–IV • ClinGen SVI • 300 DPI Exports</p>
+        <p>Germline &amp; Somatic (WES / WGS) • VEP / ANNOVAR • ClinGen SVI Class 1–5 &amp; AMP Tier I–IV • Publication Quality Exports</p>
       </div>
     </div>
     <div class="topbar-actions">
@@ -24,38 +24,51 @@
   </header>
 
   <main class="layout">
-    <!-- LEFT SIDEBAR: COHORTS, UPLOAD, GENE OPTIMIZER & THRESHOLDS -->
+    <!-- LEFT SIDEBAR: UPLOAD, MANDATORY ASSAY SELECTOR, COHORTS, GENE OPTIMIZER & THRESHOLDS -->
     <aside class="sidebar">
       <section class="panel">
         <div class="panel-header">
-          <h2>1. Reference Clinical Cohorts</h2>
-        </div>
-        <div class="cohort-grid">
-          <button class="btn btn-primary" id="btnCohortTrio">
-            Trio Germline Cohort (VEP + PED + SV + RNA)
-          </button>
-          <button class="btn btn-secondary" id="btnCohortSingleton">
-            Singleton Germline Cohort (ANNOVAR)
-          </button>
-          <button class="btn btn-accent" id="btnCohortSomatic">
-            Dual Germline + Somatic Oncology (Tier I–IV)
-          </button>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-header">
-          <h2>2. Upload Annotated Files</h2>
+          <h2>1. Upload Annotated VCF &amp; Assay Type</h2>
         </div>
         <div class="form-group">
           <label for="vcfFile">Annotated VCF (.vcf / .vcf.gz) <span class="req">*</span></label>
           <input type="file" id="vcfFile" accept=".vcf,.gz,.vcf.gz" />
-          <small>Auto-detects VEP (CSQ), ANNOVAR (Func.refGene), and Tumor/Normal or Somatic flags</small>
+          <small>Auto-detects VEP (CSQ), ANNOVAR (Func.refGene), and Tumor/Normal samples</small>
         </div>
+
         <div class="form-group">
-          <label for="pedFile">Optional Pedigree (.ped)</label>
+          <label>Select Assay Classification <span class="req">*</span></label>
+          <div class="assay-grid" id="assaySelectorGrid">
+            <label class="assay-card" data-assay="germline_wes">
+              <input type="radio" name="assayProfile" value="germline_wes" />
+              <span class="assay-title">Germline WES</span>
+              <small>DP≥15x • GQ≥20 • Exome</small>
+            </label>
+            <label class="assay-card" data-assay="germline_wgs">
+              <input type="radio" name="assayProfile" value="germline_wgs" />
+              <span class="assay-title">Germline WGS</span>
+              <small>DP≥10x • Non-Coding</small>
+            </label>
+            <label class="assay-card" data-assay="somatic_wes">
+              <input type="radio" name="assayProfile" value="somatic_wes" />
+              <span class="assay-title">Somatic WES</span>
+              <small>DP≥30x • TLOD/VAF</small>
+            </label>
+            <label class="assay-card" data-assay="somatic_wgs">
+              <input type="radio" name="assayProfile" value="somatic_wgs" />
+              <span class="assay-title">Somatic WGS</span>
+              <small>DP≥20x • TERT/TMB</small>
+            </label>
+          </div>
+          <div class="assay-benchmark-box" id="assayBenchmarkNote">
+            Select <strong>Germline WES</strong>, <strong>Germline WGS</strong>, <strong>Somatic WES</strong>, or <strong>Somatic WGS</strong> to load calibrated Stage 1–6 biological &amp; statistical cutoffs.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="pedFile">Optional Pedigree (.ped — Germline Trio)</label>
           <input type="file" id="pedFile" accept=".ped,.txt" />
-          <small>Presence of .ped auto-activates Stage 5A Trio segregation</small>
+          <small>Auto-activates Stage 5A Trio segregation for Germline WES/WGS</small>
         </div>
         <div class="form-group">
           <label for="hpoText">HPO Phenotype Terms (.txt or paste)</label>
@@ -74,8 +87,31 @@
           </div>
         </details>
         <button class="btn btn-primary w-full mt-sm" id="btnRunCustom">
-          Execute 8-Stage Pipeline
+          Execute 8-Stage Assay Pipeline
         </button>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>2. Reference Clinical Cohorts</h2>
+        </div>
+        <div class="cohort-grid">
+          <button class="btn btn-primary" id="btnCohortGermlineWesTrio">
+            Germline WES Trio (VEP + PED + SV + RNA)
+          </button>
+          <button class="btn btn-secondary" id="btnCohortGermlineWesSingleton">
+            Germline WES Singleton (ANNOVAR)
+          </button>
+          <button class="btn btn-primary" id="btnCohortGermlineWgs">
+            Germline WGS Trio (Deep Intronic + UTR)
+          </button>
+          <button class="btn btn-accent" id="btnCohortSomaticWes">
+            Somatic WES Oncology (Tier I–IV + LOH)
+          </button>
+          <button class="btn btn-accent" id="btnCohortSomaticWgs">
+            Somatic WGS Oncology (TERT Promoter + Drivers)
+          </button>
+        </div>
       </section>
 
       <section class="panel">
@@ -84,11 +120,11 @@
         </div>
         <div class="form-group">
           <label for="targetGenesInput">Target Genes (comma/space separated)</label>
-          <input type="text" id="targetGenesInput" placeholder="e.g. SCN1A, PMM2, EGFR, BRCA1" />
+          <input type="text" id="targetGenesInput" placeholder="e.g. SCN1A, PMM2, EGFR, TERT" />
           <div class="chip-row mt-xs">
             <button type="button" class="chip" data-genes="SCN1A,PMM2,ABCA4">Neuro/Epilepsy</button>
             <button type="button" class="chip" data-genes="MYH7,MYBPC3,TTN,SCN5A">Cardio Panel</button>
-            <button type="button" class="chip" data-genes="EGFR,BRAF,BRCA1,PIK3CA,TP53">Oncology/HRD</button>
+            <button type="button" class="chip" data-genes="EGFR,BRAF,TP53,PIK3CA,TERT">Oncology Panel</button>
             <button type="button" class="chip" data-genes="">Clear</button>
           </div>
         </div>
@@ -117,41 +153,15 @@
 
       <section class="panel">
         <div class="panel-header">
-          <h2>4. Screening Scope &amp; ClinGen SVI Rules</h2>
+          <h2>4. Assay Parameters &amp; ClinGen SVI</h2>
         </div>
-        <div class="form-group">
-          <label for="analysisContext">Variant Screening Scope</label>
-          <select id="analysisContext">
-            <option value="dual" selected>Dual Screening: Germline + Somatic (Class 1–5 &amp; Tier I–IV)</option>
-            <option value="germline">Germline Only (ACMG/AMP Class 1–5)</option>
-            <option value="somatic">Somatic Only (AMP/ASCO/CAP Tier I–IV &amp; VICC)</option>
-          </select>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="seqType">Sequencing</label>
-            <select id="seqType">
-              <option value="WES" selected>WES (DP≥10)</option>
-              <option value="WGS">WGS (DP≥15)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="forceMode">Pedigree Mode</label>
-            <select id="forceMode">
-              <option value="auto" selected>Auto (.PED)</option>
-              <option value="trio">Force Trio</option>
-              <option value="singleton">Force Singleton</option>
-            </select>
-          </div>
-        </div>
-
         <div class="svi-checks">
           <label title="ClinGen SVI (2020) strictly caps PM2 at Supporting (+1)">
-            <input type="checkbox" id="pm2SupportingOnly" checked disabled />
+            <input type="checkbox" checked disabled />
             ClinGen SVI 2020: PM2_Supporting (+1 max)
           </label>
           <label title="Biesecker & Harrison (2018) ClinGen SVI removed PP5/BP6; ClinVar shown as informational badge only">
-            <input type="checkbox" id="disablePp5Bp6" checked disabled />
+            <input type="checkbox" checked disabled />
             ClinGen SVI 2018: PP5/BP6 Removed (ClinVar Info Only)
           </label>
           <label title="PS2 requires confirmed maternity & paternity; unconfirmed uses PM6">
@@ -161,20 +171,26 @@
         </div>
 
         <details class="sub-details mt-xs">
-          <summary>Advanced Stage 1–8 Thresholds</summary>
+          <summary>Fine-Tune Stage 1–8 Thresholds</summary>
           <div class="threshold-grid mt-xs">
-            <div><label>Min GQ</label><input type="number" id="minGq" value="20" /></div>
-            <div><label>Parent AB≤</label><input type="number" id="parentAbMax" value="0.05" step="0.01" /></div>
+            <div><label>Pedigree Mode</label>
+              <select id="forceMode">
+                <option value="auto" selected>Auto (.PED)</option>
+                <option value="trio">Force Trio</option>
+                <option value="singleton">Force Singleton</option>
+              </select>
+            </div>
+            <div><label>Min DP</label><input type="number" id="minDp" value="15" /></div>
+            <div><label>Min GQ (Germline)</label><input type="number" id="minGq" value="20" /></div>
+            <div><label>Parent AB≤</label><input type="number" id="parentAbMax" value="0.02" step="0.01" /></div>
             <div><label>Somatic VAF≥</label><input type="number" id="somaticMinVaf" value="0.05" step="0.01" /></div>
-            <div><label>Somatic DP≥</label><input type="number" id="somaticMinDp" value="20" step="5" /></div>
+            <div><label>Tumor Purity</label><input type="number" id="tumorPurity" value="0.60" min="0.1" max="1" step="0.05" /></div>
             <div><label>Dom AF&lt;</label><input type="number" id="domAf" value="0.0001" step="0.00005" /></div>
             <div><label>Rec AF&lt;</label><input type="number" id="recAf" value="0.01" step="0.001" /></div>
             <div><label>REVEL PP3≥</label><input type="number" id="revelMin" value="0.644" step="0.01" /></div>
-            <div><label>REVEL Mod≥</label><input type="number" id="revelMod" value="0.773" step="0.01" /></div>
             <div><label>SpliceAI≥</label><input type="number" id="spliceaiMin" value="0.20" step="0.05" /></div>
-            <div><label>LOEUF&lt;</label><input type="number" id="loeufMax" value="0.35" step="0.05" /></div>
+            <div><label>v4.1 LOEUF&lt;</label><input type="number" id="loeufMax" value="0.60" step="0.05" /></div>
             <div><label>Exomiser≥</label><input type="number" id="exomiserMin" value="0.80" step="0.05" /></div>
-            <div><label>RNA |ΔΨ|≥</label><input type="number" id="rnaDpsiMin" value="0.30" step="0.05" /></div>
           </div>
         </details>
 
@@ -187,10 +203,11 @@
     <!-- MAIN CONTENT -->
     <section class="workspace">
       <div id="emptyState" class="empty-card">
-        <h2>Clinical Variant Prioritization Workbench</h2>
+        <h2>Assay-Calibrated Variant Prioritization Workbench</h2>
         <p>
-          Load one of the <strong>Reference Clinical Cohorts</strong> (Trio Germline VEP, Singleton Germline ANNOVAR, or Dual Germline + Somatic Oncology)
-          from the left rail, or upload your own annotated VCF to run Stages 1–8.
+          Upload your annotated VCF and select <strong>Germline WES</strong>, <strong>Germline WGS</strong>,
+          <strong>Somatic WES</strong>, or <strong>Somatic WGS</strong> — or launch one of the <strong>Reference Clinical Cohorts</strong>
+          from the left rail to execute Stages 1–8 automatically.
         </p>
       </div>
 
@@ -198,20 +215,23 @@
         <!-- KPI SUMMARY STRIP -->
         <div class="kpi-strip" id="kpiStrip"></div>
 
+        <!-- ASSAY RATIONALE & SIGNATURES BANNER -->
+        <div class="assay-banner hidden" id="assayBanner"></div>
+
         <!-- TAB BAR -->
         <div class="tabs">
           <button class="tab-btn active" data-tab="tabOverview">Stage 1–8 Funnel</button>
           <button class="tab-btn" data-tab="tabVariants">Prioritized Variants &amp; Tier I–IV</button>
-          <button class="tab-btn" data-tab="tabVisuals">Visual Insights &amp; 300 DPI Exports</button>
+          <button class="tab-btn" data-tab="tabVisuals">Visual Insights &amp; Publication Quality Exports</button>
           <button class="tab-btn" data-tab="tabAudit">SV/CNV &amp; Audit Log</button>
-          <button class="tab-btn" data-tab="tabGuidelines">ClinGen SVI &amp; Tier Reference</button>
+          <button class="tab-btn" data-tab="tabGuidelines">Assay Benchmarks &amp; ClinGen SVI</button>
         </div>
 
         <!-- TAB 1: OVERVIEW & FUNNEL -->
         <div class="tab-pane active" id="tabOverview">
           <div class="card">
             <div class="card-header">
-              <h3>8-Stage Variant Attrition &amp; Transition Cutoffs</h3>
+              <h3>8-Stage Variant Attrition &amp; Assay-Specific Cutoffs</h3>
               <div class="export-inline">
                 <button class="btn btn-sm btn-outline" onclick="exportTable('csv')">Export CSV</button>
                 <button class="btn btn-sm btn-outline" onclick="exportTable('tsv')">Export TSV</button>
@@ -240,11 +260,11 @@
 
           <div class="card mt-md">
             <div class="card-header">
-              <h3>Quick Preview: 6-Panel Publication Master Figure (300 DPI)</h3>
+              <h3>Quick Preview: 6-Panel Master Figure (Publication Quality)</h3>
               <div class="export-inline">
-                <button class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','png',300)">PNG 300dpi</button>
+                <button class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','png',300)">PNG (Publication Quality)</button>
                 <button class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','pdf',300)">Vector PDF</button>
-                <button class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','tiff',300)">TIFF 300dpi</button>
+                <button class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','tiff',300)">TIFF (Publication Quality)</button>
               </div>
             </div>
             <div class="preview-box">
@@ -259,7 +279,7 @@
             <div class="card-header">
               <h3>Prioritized Variants (SNVs/Indels &amp; Stage 7 SVs/CNVs)</h3>
               <div class="filter-bar">
-                <input type="text" id="variantSearch" placeholder="Filter gene, tier, biomarker, inheritance..." />
+                <input type="text" id="variantSearch" placeholder="Filter gene, tier, biomarker, CCF, CHIP..." />
                 <select id="originFilter">
                   <option value="ALL">All Origins</option>
                   <option value="Germline">Germline</option>
@@ -288,10 +308,10 @@
                     <th>Origin</th>
                     <th>Variant</th>
                     <th>Consequence / MANE</th>
-                    <th>Inheritance / VAF</th>
+                    <th>Segregation / CCF &amp; LOH</th>
                     <th>GT / DP / AB</th>
                     <th>AF_popmax</th>
-                    <th>In Silico &amp; LOEUF</th>
+                    <th>In Silico &amp; v4.1 LOEUF</th>
                     <th>ACMG Class &amp; Posterior</th>
                     <th>Tier I–IV / Unified ID</th>
                     <th>Lab / RNA QC</th>
@@ -324,7 +344,7 @@
                     <th>Variants</th>
                     <th>Best ACMG / Tier ID</th>
                     <th>Max Pts</th>
-                    <th>Max Exomiser</th>
+                    <th>Max Priority</th>
                     <th>LOEUF</th>
                     <th>Inheritance / Clonality</th>
                     <th>RNA PS3</th>
@@ -353,9 +373,9 @@
                 </div>
                 <div class="export-controls">
                   <select id="exportDpi">
-                    <option value="300" selected>300 DPI (Publication)</option>
-                    <option value="600">600 DPI (Ultra-High)</option>
-                    <option value="150">150 DPI (Draft)</option>
+                    <option value="300" selected>Publication Quality (Standard Print)</option>
+                    <option value="600">Ultra-High Publication Quality</option>
+                    <option value="150">Screen / Draft Preview</option>
                   </select>
                   <button class="btn btn-sm btn-primary" id="btnExportPng">PNG</button>
                   <button class="btn btn-sm btn-secondary" id="btnExportPdf">PDF</button>
@@ -396,7 +416,7 @@
 
           <div class="card mt-md">
             <div class="card-header">
-              <h3>Filtered-Out Variants Audit Log (Why Variants Were Rejected)</h3>
+              <h3>Filtered-Out &amp; Out-of-Scope Audit Log</h3>
             </div>
             <div class="table-wrap">
               <table id="auditTable">
@@ -407,7 +427,7 @@
                     <th>Variant</th>
                     <th>Stopped at Stage</th>
                     <th>Proband GT/DP/AB</th>
-                    <th>Rejection Rationale</th>
+                    <th>Rejection / Subtraction Rationale</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -416,39 +436,32 @@
           </div>
         </div>
 
-        <!-- TAB 5: CLINGEN SVI & TIER I-V GUIDELINES -->
+        <!-- TAB 5: ASSAY BENCHMARKS & CLINGEN SVI -->
         <div class="tab-pane" id="tabGuidelines">
           <div class="card guide-card">
-            <h3>Implemented ClinGen SVI (ACMG/AMP) &amp; AMP/ASCO/CAP Tier I–IV Standards</h3>
+            <h3>4-Assay Benchmark Calibration &amp; ClinGen SVI Standards</h3>
             <div class="guide-grid">
               <div class="guide-box">
-                <h4>1. Germline ACMG/AMP 5-Class &amp; Posterior Probability (Tavtigian 2018/2020)</h4>
+                <h4>1. Germline WES vs. Germline WGS</h4>
                 <ul>
-                  <li><strong>Class 5 — Pathogenic (≥10 pts)</strong>: &gt;99% posterior probability.</li>
-                  <li><strong>Class 4 — Likely Pathogenic (6–9 pts)</strong>: &gt;90%–99% posterior probability.</li>
-                  <li><strong>Class 3 — VUS (0–5 pts)</strong>: 10%–90% posterior probability.</li>
-                  <li><strong>Class 2 — Likely Benign (−1 to −6 pts)</strong>: 0.1%–10% posterior probability.</li>
-                  <li><strong>Class 1 — Benign (≤−7 pts)</strong>: &lt;0.1% posterior probability.</li>
+                  <li><strong>Germline WES</strong>: DP≥15x (AD≥4) for capture bias; Het AB 0.25–0.75 (0.20–0.80 indels); GQ≥20; Parent Ref AB≤0.02 (AD≤1); coding + near-splice MANE; gnomAD v4.1 LOEUF&lt;0.60 (AD priority, never filter AR).</li>
+                  <li><strong>Germline WGS</strong>: DP≥10x (AD≥3) at 30x PCR-free coverage; GIAB low-complexity/SegDup masking; deep-intronic/UTR/promoter PhyloP&gt;2.0, Gnocchi constraint, and SpliceAI≥0.20/0.50; multi-kb WhatsHap phasing.</li>
                 </ul>
               </div>
               <div class="guide-box">
-                <h4>2. Somatic AMP/ASCO/CAP Tier I–IV &amp; VICC Oncogenicity (Li 2017 / Horak 2022)</h4>
+                <h4>2. Somatic WES vs. Somatic WGS (Dual-Axis)</h4>
                 <ul>
-                  <li><strong>Tier IA / IB</strong>: Strong clinical significance (FDA-approved / guideline-endorsed biomarker).</li>
-                  <li><strong>Tier IIC / IID</strong>: Potential clinical significance (clinical trials / off-label / oncogenic driver).</li>
-                  <li><strong>Tier III</strong>: Unknown clinical significance (Somatic VUS).</li>
-                  <li><strong>Tier IV</strong>: Benign / Likely Benign polymorphism (excluded when germline AF ≥ 1%).</li>
+                  <li><strong>Somatic WES</strong>: Tumor DP≥30x (VAF≥5%, or ≥1.5% at ≥200x), Normal DP≥15x (VAF≤2%), TLOD≥6.3 &amp; GERMQ≥20 (no diploid GQ), F1R2/F2R1 &amp; PoN artifact filtering, CHIP locus warnings.</li>
+                  <li><strong>Somatic WGS</strong>: Tumor DP≥20x (AD≥3), Normal VAF≤1%, PoN + LCR masking, non-coding <em>TERT</em> promoter drivers, CCF/2-hit LOH &amp; TMB/MSI/HRD signatures.</li>
+                  <li><strong>Dual-Axis Output</strong>: VICC Oncogenicity (Oncogenic ≥10, Likely 6–9) + AMP/ASCO/CAP Tiers I–IV.</li>
                 </ul>
               </div>
               <div class="guide-box">
-                <h4>3. ClinGen SVI Evidence Rules &amp; Independence Principle</h4>
+                <h4>3. ClinGen SVI Evidence Rules &amp; Class 1–5</h4>
                 <ul>
-                  <li><strong>PVS1 (Abou Tayoun 2018 / Walker 2023)</strong>: Withheld for Gain-of-Function; RNA evidence refines <code>PVS1_Strength(RNA)</code> rather than stacking <code>PS3</code> + <code>PP3</code> on canonical ±1/2 splice sites.</li>
-                  <li><strong>PS2 vs PM6 (SVI v1.1)</strong>: Mutually exclusive; requires genetic confirmation of both maternity and paternity for <code>PS2</code>.</li>
-                  <li><strong>PS3 / BS3 (Brnich 2019)</strong>: Scalable strength (Supporting / Moderate / Strong) by assay validation.</li>
-                  <li><strong>PM2 (SVI 2020) &amp; PP5/BP6 (SVI 2018)</strong>: <code>PM2_Supporting</code> (+1) by default; <code>PP5/BP6</code> discontinued to prevent double-counting.</li>
-                  <li><strong>PP3/BP4 (Pejaver 2022 / Bergquist 2025)</strong>: Single pre-selected calibrated predictor (REVEL: 0.644 / 0.773 / 0.932; benign ≤0.290; indeterminate 0.290–0.644); SpliceAI ≥0.20 / ≤0.10.</li>
-                  <li><strong>PP1 + PP4 Cap (Biesecker 2024)</strong>: Combined <code>PP1 + PP4</code> capped at +5 points; no <code>PP4 + PS4</code> double-counting; <code>PM1 + PP3</code> capped at Strong (+4).</li>
+                  <li><strong>Class 5–1 (Tavtigian 2018/2020)</strong>: Class 5 Pathogenic (≥10 pts, &gt;99%), Class 4 LP (6–9 pts, &gt;90–99%), Class 3 VUS (0–5 pts), Class 2 LB (−1 to −6), Class 1 Benign (≤−7).</li>
+                  <li><strong>PVS1 / PS3 Independence</strong>: RNA evidence refines <code>PVS1_Strength(RNA)</code> instead of stacking <code>PS3 + PP3</code>; PVS1 withheld for GoF.</li>
+                  <li><strong>SVI Caps</strong>: <code>PM2_Supporting (+1)</code> strictly; <code>PP5/BP6</code> removed (ClinVar info badge only); <code>PP1 + PP4 ≤ +5</code>; REVEL (0.644 / 0.773 / 0.932) &amp; AlphaMissense SVI (0.792 / 0.906 / 0.972).</li>
                 </ul>
               </div>
             </div>

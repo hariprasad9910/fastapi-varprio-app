@@ -13,15 +13,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.models.schemas import PipelineConfig, PipelineRunResponse
+from dataclasses import asdict
+from app.models.schemas import AssayProfile, PipelineConfig, PipelineRunResponse
+from app.services.assay_profiles import ASSAY_PROFILES
 from app.services.pipeline_engine import run_prioritization_pipeline
 from app.services.sample_data import (
+    GERMLINE_WGS_VCF,
     SINGLETON_ANNOVAR_VCF,
     SINGLETON_HPO,
     SINGLETON_RNA_TSV,
     SOMATIC_HPO,
     SOMATIC_ONCOLOGY_VCF,
     SOMATIC_SV_TSV,
+    SOMATIC_WGS_VCF,
     TRIO_HPO,
     TRIO_PED,
     TRIO_RNA_TSV,
@@ -39,13 +43,13 @@ from app.services.vcf_parser import (
 from app.services.visualizer import render_chart_bytes, render_pdf_clinical_report
 
 app = FastAPI(
-    title="VarPrio Dual-Mode Variant Prioritization API",
+    title="VarPrio Assay-Calibrated Variant Prioritization API",
     description=(
-        "Production 8-Stage Dual-Mode (Trio + Singleton) & Dual-Context (Germline + Somatic Tier I-IV) "
+        "Production 8-Stage Assay-Calibrated (Germline WES, Germline WGS, Somatic WES, Somatic WGS) "
         "Human Variant Prioritization Engine supporting VEP & ANNOVAR VCFs, ClinGen SVI rules, "
-        "Gene-of-Interest Optimization, and 300 DPI PNG / PDF / LZW TIFF exports."
+        "AMP/ASCO/CAP Tiers I–IV, Gene-of-Interest Optimization, and Publication Quality PNG / PDF / LZW TIFF exports."
     ),
-    version="1.1.0",
+    version="1.2.0",
 )
 
 app.add_middleware(
@@ -78,7 +82,13 @@ def _get_cached_run(run_id: str) -> dict:
 
 @app.get("/api/health")
 def health_check() -> dict:
-    return {"status": "healthy", "service": "varprio-fastapi", "version": "1.1.0", "cached_runs": len(RUN_STORE)}
+    return {"status": "healthy", "service": "varprio-fastapi", "version": "1.2.0", "cached_runs": len(RUN_STORE)}
+
+
+@app.get("/api/assay-profiles")
+def list_assay_profiles() -> dict:
+    """Return benchmark configuration profiles for Germline WES, Germline WGS, Somatic WES, and Somatic WGS."""
+    return {k: asdict(v) for k, v in ASSAY_PROFILES.items()}
 
 
 @app.get("/api/config/defaults", response_model=PipelineConfig)
@@ -94,6 +104,7 @@ async def run_pipeline(
     sv_file: Optional[UploadFile] = File(default=None),
     rna_file: Optional[UploadFile] = File(default=None),
     hpo_text: Optional[str] = Form(default=None),
+    assay_profile: Optional[str] = Form(default=None),
     config_json: Optional[str] = Form(default=None),
     preset_cohort: Optional[str] = Form(default=None),
     demo_dataset: Optional[str] = Form(default=None),
@@ -103,6 +114,12 @@ async def run_pipeline(
         config = PipelineConfig(**json.loads(config_json)) if config_json else PipelineConfig()
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Invalid config_json: {exc}") from exc
+
+    if assay_profile:
+        try:
+            config.assay_profile = AssayProfile(assay_profile)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid assay_profile '{assay_profile}'. Must be germline_wes, germline_wgs, somatic_wes, or somatic_wgs.") from exc
 
     ped_text = ""
     hpo_raw = hpo_text or ""
@@ -117,23 +134,48 @@ async def run_pipeline(
             hpo_raw = TRIO_HPO
         sv_raw = TRIO_SV_TSV
         rna_raw = TRIO_RNA_TSV
+        if config.assay_profile is None:
+            config.assay_profile = AssayProfile.GERMLINE_WES
     elif cohort_key == "singleton_annovar":
         vcf_text = SINGLETON_ANNOVAR_VCF
         if not hpo_raw.strip():
             hpo_raw = SINGLETON_HPO
         rna_raw = SINGLETON_RNA_TSV
-    elif cohort_key == "somatic_oncology":
+        if config.assay_profile is None:
+            config.assay_profile = AssayProfile.GERMLINE_WES
+    elif cohort_key == "germline_wgs":
+        vcf_text = GERMLINE_WGS_VCF
+        ped_text = TRIO_PED
+        if not hpo_raw.strip():
+            hpo_raw = TRIO_HPO
+        sv_raw = TRIO_SV_TSV
+        rna_raw = TRIO_RNA_TSV
+        if config.assay_profile is None:
+            config.assay_profile = AssayProfile.GERMLINE_WGS
+    elif cohort_key in {"somatic_oncology", "somatic_wes"}:
         vcf_text = SOMATIC_ONCOLOGY_VCF
         if not hpo_raw.strip():
             hpo_raw = SOMATIC_HPO
         sv_raw = SOMATIC_SV_TSV
+        if config.assay_profile is None and "analysis_context" not in (config_json or ""):
+            config.assay_profile = AssayProfile.SOMATIC_WES
+    elif cohort_key == "somatic_wgs":
+        vcf_text = SOMATIC_WGS_VCF
+        if not hpo_raw.strip():
+            hpo_raw = SOMATIC_HPO
+        sv_raw = SOMATIC_SV_TSV
+        if config.assay_profile is None:
+            config.assay_profile = AssayProfile.SOMATIC_WGS
     elif vcf_file is not None:
         raw_bytes = await vcf_file.read()
         if not raw_bytes:
             raise HTTPException(status_code=400, detail="Uploaded VCF file is empty.")
         vcf_text = decode_vcf_bytes(raw_bytes)
     else:
-        raise HTTPException(status_code=400, detail="Provide either vcf_file or preset_cohort ('trio_vep' / 'singleton_annovar' / 'somatic_oncology').")
+        raise HTTPException(
+            status_code=400,
+            detail="Provide vcf_file (with assay_profile: germline_wes, germline_wgs, somatic_wes, or somatic_wgs) or preset_cohort.",
+        )
 
     if ped_file is not None:
         ped_text = (await ped_file.read()).decode("utf-8", errors="replace")
@@ -234,7 +276,7 @@ def export_chart(
     highlight_genes: Optional[str] = Query(default=None),
     inline: bool = Query(default=False),
 ) -> Response:
-    """Export any visualization in 300+ DPI PNG, Vector PDF, or Lossless LZW TIFF."""
+    """Export any visualization in Publication Quality PNG, Vector PDF, or Lossless LZW TIFF."""
     result: PipelineRunResponse = _get_cached_run(run_id)["result"]
     hl = [g.strip() for g in highlight_genes.split(",")] if highlight_genes else result.config.target_genes
 
@@ -252,7 +294,8 @@ def export_chart(
         "tiff": "image/tiff",
     }
     disp = "inline" if inline else "attachment"
-    filename = f"varprio_{run_id}_{chart_id}_{dpi}dpi.{format}"
+    quality_tag = "publication_quality" if dpi >= 300 else "standard_preview"
+    filename = f"varprio_{run_id}_{chart_id}_{quality_tag}.{format}"
     return Response(
         content=data,
         media_type=media_types[format],
@@ -265,7 +308,7 @@ def export_pdf_report(
     run_id: str,
     highlight_genes: Optional[str] = Query(default=None),
 ) -> Response:
-    """Export complete multi-section PDF Clinical & Pipeline Report with 300 DPI composite figures."""
+    """Export complete multi-section PDF Clinical & Pipeline Report with Publication Quality composite figures."""
     result: PipelineRunResponse = _get_cached_run(run_id)["result"]
     hl = [g.strip() for g in highlight_genes.split(",")] if highlight_genes else result.config.target_genes
     pdf_bytes = render_pdf_clinical_report(result=result, highlight_genes=hl)
@@ -294,23 +337,25 @@ def export_table(
     buf = io.StringIO()
     writer = csv.writer(buf, delimiter=delimiter)
     writer.writerow([
-        "Rank", "Gene", "Gene_of_Interest", "Variant_Origin", "Variant_ID", "Chrom", "Pos", "Ref", "Alt",
+        "Rank", "Assay_Profile", "Gene", "Gene_of_Interest", "Variant_Origin", "Variant_ID", "Chrom", "Pos", "Ref", "Alt",
         "Consequence", "Impact", "MANE_Select", "Primary_Inheritance", "Phasing_Note",
         "Proband_GT", "Proband_DP", "Proband_AB", "Mother_GT", "Mother_AB", "Father_GT", "Father_AB",
-        "AF_popmax", "nhomalt", "REVEL", "AlphaMissense", "CADD", "SpliceAI_max", "LOEUF",
+        "AF_popmax", "nhomalt", "REVEL", "AlphaMissense", "AlphaMissense_SVI_Tier", "CADD", "SpliceAI_max", "LOEUF",
         "Exomiser_Score", "ACMG_Class", "ACMG_Tier_ID", "Posterior_Prob", "ACMG_Points", "ACMG_Criteria",
-        "Somatic_Tier_ID", "Somatic_Oncogenicity", "Unified_Tier_ID", "Biomarker",
+        "Somatic_Tier_ID", "Somatic_Oncogenicity", "CCF_Estimate", "Clonality", "LOH_Flag", "CHIP_Flag",
+        "Unified_Tier_ID", "Biomarker",
         "Sanger_Required", "Sanger_Reasons", "RNA_Z", "RNA_dPSI", "PS3_Upgraded", "ACMG_Independence_Notes", "Composite_Score",
     ])
     for idx, v in enumerate(result.candidates, start=1):
         writer.writerow([
-            idx, v.gene, v.gene_of_interest_match, v.variant_origin, v.variant_id, v.chrom, v.pos, v.ref, v.alt,
+            idx, result.assay_profile, v.gene, v.gene_of_interest_match, v.variant_origin, v.variant_id, v.chrom, v.pos, v.ref, v.alt,
             v.consequence, v.impact, v.mane_select or "", v.primary_inheritance, v.phasing_note or "",
             v.proband_gt, v.proband_dp or "", v.proband_ab or "", v.mother_gt or "", v.mother_ab or "", v.father_gt or "", v.father_ab or "",
             v.af_popmax if v.af_popmax is not None else "", v.nhomalt if v.nhomalt is not None else "",
-            v.revel or "", v.alphamissense or "", v.cadd or "", v.spliceai_max or "", v.loeuf or "",
+            v.revel or "", v.alphamissense or "", v.alphamissense_calibrated_tier or "", v.cadd or "", v.spliceai_max or "", v.loeuf or "",
             v.exomiser_score or "", v.acmg_class, v.acmg_tier_id, v.acmg_posterior_prob, v.acmg_points, ";".join(v.acmg_criteria),
-            v.somatic_tier_id or "", v.somatic_oncogenicity or "", v.unified_tier_id, v.biomarker_note or "",
+            v.somatic_tier_id or "", v.somatic_oncogenicity or "", v.ccf_estimate or "", v.clonality_label or "", v.loh_flag, v.chip_flag,
+            v.unified_tier_id, v.biomarker_note or "",
             v.sanger_required, ";".join(v.sanger_reasons), v.rna_z_score or "", v.rna_dpsi or "", v.ps3_upgraded, ";".join(v.acmg_independence_notes), v.composite_rank_score,
         ])
 

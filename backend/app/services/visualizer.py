@@ -1,4 +1,4 @@
-"""Publication-grade Matplotlib/Seaborn + ReportLab figure & report exporter (PNG 300dpi, PDF, LZW TIFF)."""
+"""Publication-quality Matplotlib/Seaborn + ReportLab figure & report exporter (PNG, Vector PDF, LZW TIFF)."""
 from __future__ import annotations
 
 import io
@@ -19,7 +19,6 @@ from reportlab.platypus import Image as RLImage, Paragraph, SimpleDocTemplate, S
 
 from app.models.schemas import PipelineRunResponse, VariantCandidate
 
-# Clean Nature/ClinGen-inspired palette
 ACMG_COLORS = {
     "Pathogenic": "#D62728",
     "Likely Pathogenic": "#FF7F0E",
@@ -28,16 +27,15 @@ ACMG_COLORS = {
     "Benign": "#BDBDBD",
 }
 
-INHERITANCE_MARKERS = {
-    "DE_NOVO": "*",
-    "X_LINKED_DENOVO": "*",
-    "AR_COMP_HET": "D",
-    "AR_HOM": "s",
-    "X_LINKED_REC": "^",
-    "SINGLETON_DOM_PROXY": "o",
-    "SINGLETON_HOM_REC": "s",
-    "SINGLETON_POTENTIAL_COMP_HET": "D",
-    "X_LINKED_HEMI": "^",
+CONCISE_STAGE_LABELS = {
+    1: "S1: Technical QC",
+    2: "S2: Population AF",
+    3: "S3: Consequence/MANE",
+    4: "S4: In Silico/LOEUF",
+    5: "S5: Segregation/CCF",
+    6: "S6: Phenotype/Tier",
+    7: "S7: SV & Visual QC",
+    8: "S8: RNA-seq/Functional",
 }
 
 plt.rcParams.update({
@@ -69,18 +67,6 @@ def _chrom_to_num(chrom: str) -> int:
         return 26
 
 
-CONCISE_STAGE_LABELS = {
-    1: "S1: Technical QC",
-    2: "S2: Population AF",
-    3: "S3: Consequence/MANE",
-    4: "S4: In Silico/LOEUF",
-    5: "S5: Segregation",
-    6: "S6: Phenotype/ACMG",
-    7: "S7: SV & Visual QC",
-    8: "S8: RNA-seq/Functional",
-}
-
-
 def _all_variants_pool(result: PipelineRunResponse) -> list[VariantCandidate]:
     seen: dict[str, VariantCandidate] = {}
     for v in result.out_of_scope_sample + result.filtered_variants_sample + result.candidates:
@@ -109,7 +95,7 @@ def _draw_stage_funnel(ax: plt.Axes, result: PipelineRunResponse) -> None:
     ax.set_yticklabels(labels, fontsize=8.5)
     ax.set_xlabel("Retained Variant Count")
     scope_tag = f" | {result.out_of_scope_label}" if result.out_of_scope_label else ""
-    ax.set_title(f"8-Stage Funnel ({result.mode.upper()} | {result.input_schema}{scope_tag})")
+    ax.set_title(f"8-Stage Funnel ({result.assay_display_name} | {result.mode.upper()}{scope_tag})")
     ax.grid(axis="x", linestyle="--", alpha=0.35)
 
     max_c = max(counts) if counts else 1
@@ -127,35 +113,44 @@ def _draw_stage_funnel(ax: plt.Axes, result: PipelineRunResponse) -> None:
     ax.set_xlim(0, max_c * 1.28 + 1)
 
 
+def _variant_color(v: VariantCandidate, is_somatic: bool) -> str:
+    if is_somatic and v.somatic_oncogenicity:
+        if v.somatic_oncogenicity == "Oncogenic":
+            return ACMG_COLORS["Pathogenic"]
+        if v.somatic_oncogenicity == "Likely Oncogenic":
+            return ACMG_COLORS["Likely Pathogenic"]
+        if v.somatic_oncogenicity == "VUS":
+            return ACMG_COLORS["VUS"]
+    return ACMG_COLORS.get(v.acmg_class, "#1F77B4")
+
+
 def _draw_acmg_exomiser_quadrant(
     ax: plt.Axes, result: PipelineRunResponse, highlight_genes: set[str]
 ) -> None:
     cands = result.candidates
     bg_vars = _background_variants(result)
+    is_somatic = result.analysis_context.value == "somatic"
 
-    # Background / filtered / out-of-scope context in light gray
     if bg_vars:
         bg_x = [v.exomiser_score if v.exomiser_score is not None else 0.20 for v in bg_vars]
-        bg_y = [v.acmg_points if v.acmg_points != 0 else (-2 if v.af_popmax and v.af_popmax >= 0.01 else 0) for v in bg_vars]
-        ax.scatter(
-            bg_x,
-            bg_y,
-            c="#94A3B8",
-            s=25,
-            alpha=0.35,
-            zorder=2,
-            label="Filtered / Background",
-        )
+        bg_y = [
+            (v.vicc_points if (is_somatic and v.vicc_points is not None) else (v.acmg_points if v.acmg_points != 0 else (-2 if v.af_popmax and v.af_popmax >= 0.01 else 0)))
+            for v in bg_vars
+        ]
+        ax.scatter(bg_x, bg_y, c="#94A3B8", s=25, alpha=0.35, zorder=2, label="Filtered / Background")
 
     if not cands and not bg_vars:
         ax.text(0.5, 0.5, "No prioritized variants passed Stage 6", ha="center", va="center")
-        ax.set_title("ACMG Bayesian Score vs. Exomiser Phenotype Score")
+        ax.set_title("Classification Points vs. Priority Score")
         return
 
+    y_vals: list[int] = []
+    placed_pts: list[tuple[float, float]] = []
     for v in cands:
         exo = v.exomiser_score if v.exomiser_score is not None else 0.0
-        pts = v.acmg_points
-        color = ACMG_COLORS.get(v.acmg_class, "#1F77B4")
+        pts = v.vicc_points if (is_somatic and v.vicc_points is not None) else v.acmg_points
+        y_vals.append(pts)
+        color = _variant_color(v, is_somatic)
         is_hl = v.gene_of_interest_match or v.gene.upper() in highlight_genes
         size = 155 if is_hl else 120
         edge = "#000000" if is_hl else "#1E293B"
@@ -164,10 +159,14 @@ def _draw_acmg_exomiser_quadrant(
 
         if is_hl or pts >= 6 or exo >= result.config.exomiser_score_min or len(cands) <= 8:
             tag = f"{v.gene}*" if is_hl else v.gene
+            # Stagger annotation offset if another marker is nearby
+            clash = sum(1 for px, py in placed_pts if abs(px - exo) < 0.08 and abs(py - pts) < 1.2)
+            dx, dy = (6, 5) if clash % 2 == 0 else (-42, -12 - 8 * (clash // 2))
+            placed_pts.append((exo, float(pts)))
             ax.annotate(
                 f"{tag} ({pts:+d})",
                 (exo, pts),
-                xytext=(6, 4),
+                xytext=(dx, dy),
                 textcoords="offset points",
                 fontsize=7.8,
                 fontweight="bold" if (is_hl or pts >= 6) else "normal",
@@ -175,17 +174,17 @@ def _draw_acmg_exomiser_quadrant(
                 zorder=6,
             )
 
-    ax.axvline(result.config.exomiser_score_min, color="#0284C7", linestyle="--", linewidth=1.1, label=f"Exomiser ≥ {result.config.exomiser_score_min}")
-    ax.axhline(6, color="#DC2626", linestyle="--", linewidth=1.1, label="Likely Path (≥6)")
-    ax.axhline(10, color="#991B1B", linestyle=":", linewidth=1.1, label="Pathogenic (≥10)")
+    ax.axvline(result.config.exomiser_score_min, color="#0284C7", linestyle="--", linewidth=1.1, label=f"Priority ≥ {result.config.exomiser_score_min}")
+    ax.axhline(6, color="#DC2626", linestyle="--", linewidth=1.1, label="Likely Onc/Path (≥6)")
+    ax.axhline(10, color="#991B1B", linestyle=":", linewidth=1.1, label="Oncogenic/Path (≥10)")
     ax.axvspan(result.config.exomiser_score_min, 1.05, ymin=0.45, color="#FEF2F2", alpha=0.30, zorder=1)
 
     ax.set_xlim(-0.04, 1.06)
-    all_y = [v.acmg_points for v in cands] + ([v.acmg_points for v in bg_vars] if bg_vars else []) + [-2, 12]
+    all_y = y_vals + ([v.acmg_points for v in bg_vars] if bg_vars else []) + [-2, 12]
     ax.set_ylim(min(all_y) - 1.5, max(all_y) + 2.5)
-    ax.set_xlabel("Exomiser Phenotype Combined Score")
-    ax.set_ylabel("ClinGen ACMG Points")
-    ax.set_title("ACMG Points vs. Phenotype Priority")
+    ax.set_xlabel("Phenotype / Biomarker Priority Score")
+    ax.set_ylabel("VICC Oncogenicity Pts" if is_somatic else "ClinGen ACMG Points")
+    ax.set_title("VICC Oncogenicity vs. Biomarker Priority" if is_somatic else "ACMG Points vs. Phenotype Priority")
     ax.grid(True, linestyle="--", alpha=0.3)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2, fontsize=7.5, framealpha=0.92)
 
@@ -198,16 +197,21 @@ def _draw_af_constraint_landscape(
         ax.text(0.5, 0.5, "No variant frequency data", ha="center", va="center")
         return
 
+    is_somatic = result.analysis_context.value == "somatic"
     bg_x, bg_y = [], []
+    placed_af: list[tuple[float, float]] = []
     for v in pool:
         af = v.af_popmax if (v.af_popmax is not None and v.af_popmax > 0) else 1e-7
         log_af = math.log10(af)
         loeuf = v.loeuf if v.loeuf is not None else 0.75
         if v.passed_pipeline:
-            c = ACMG_COLORS.get(v.acmg_class, "#1F77B4")
+            c = _variant_color(v, is_somatic)
             s = 145 if (v.gene_of_interest_match or v.gene.upper() in highlight_genes) else 120
             ax.scatter(log_af, loeuf, c=c, marker="*", s=s, alpha=0.95, edgecolors="#0F172A", linewidths=0.8, zorder=5)
-            ax.annotate(v.gene, (log_af, loeuf), xytext=(5, 4), textcoords="offset points", fontsize=7.8, fontweight="bold", zorder=6)
+            clash = sum(1 for px, py in placed_af if abs(px - log_af) < 0.45 and abs(py - loeuf) < 0.06)
+            dy = 5 if clash == 0 else (-11 if clash == 1 else 13)
+            placed_af.append((log_af, loeuf))
+            ax.annotate(v.gene, (log_af, loeuf), xytext=(5, dy), textcoords="offset points", fontsize=7.8, fontweight="bold", zorder=6)
         else:
             bg_x.append(log_af)
             bg_y.append(loeuf)
@@ -217,7 +221,7 @@ def _draw_af_constraint_landscape(
 
     ax.axvline(math.log10(max(result.config.dom_af_popmax, 1e-7)), color="#DC2626", linestyle="--", linewidth=1.1, label=f"Track A Dom <{result.config.dom_af_popmax}")
     ax.axvline(math.log10(max(result.config.rec_af_popmax, 1e-7)), color="#2563EB", linestyle="--", linewidth=1.1, label=f"Track B Rec <{result.config.rec_af_popmax}")
-    ax.axhline(result.config.loeuf_max, color="#7C3AED", linestyle="-.", linewidth=1.1, label=f"LOEUF < {result.config.loeuf_max}")
+    ax.axhline(result.config.loeuf_max, color="#7C3AED", linestyle="-.", linewidth=1.1, label=f"gnomAD v4.1 LOEUF < {result.config.loeuf_max}")
 
     ax.set_xlabel("log10(gnomAD AF_popmax) [1e-7 = Absent]")
     ax.set_ylabel("gnomAD Gene Constraint (LOEUF)")
@@ -233,7 +237,7 @@ def _draw_insilico_heatmap(ax: plt.Axes, result: PipelineRunResponse) -> None:
         ax.set_title("In-Silico Consensus Heatmap")
         return
 
-    metrics = ["REVEL", "AlphaMiss", "CADD/40", "SpliceAI", "PhyloP/10", "1-LOEUF", "Exomiser"]
+    metrics = ["REVEL", "AlphaMiss", "CADD/40", "SpliceAI", "PhyloP/10", "1-LOEUF", "Priority"]
     mat = np.full((len(top), len(metrics)), np.nan)
     row_labels = []
     for i, v in enumerate(top):
@@ -280,11 +284,12 @@ def _draw_genotype_ab_qc(ax: plt.Axes, result: PipelineRunResponse) -> None:
     pass_pts = []
 
     for v in pool:
-        if v.proband_dp is not None and v.proband_ab is not None:
+        vaf_ab = v.tumor_vaf if (v.variant_origin == "Somatic" and v.tumor_vaf is not None) else v.proband_ab
+        if v.proband_dp is not None and vaf_ab is not None:
             if v.passed_pipeline:
-                pass_pts.append((v.proband_dp, v.proband_ab, v.gene, v.sanger_required, v.acmg_class))
+                pass_pts.append((v.proband_dp, vaf_ab, v.gene, v.sanger_required, v.acmg_class))
             else:
-                bg_pts.append((v.proband_dp, v.proband_ab))
+                bg_pts.append((v.proband_dp, vaf_ab))
         if result.mode == "trio":
             for pdp, pab in ((v.mother_dp, v.mother_ab), (v.father_dp, v.father_ab)):
                 if pdp is not None and pab is not None and pab > 0:
@@ -299,18 +304,24 @@ def _draw_genotype_ab_qc(ax: plt.Axes, result: PipelineRunResponse) -> None:
     for dp, ab, gene, sanger, acmg_cls in pass_pts:
         c = "#D62728" if acmg_cls == "Pathogenic" else ("#F59E0B" if sanger else "#16A34A")
         ax.scatter(dp, ab, c=c, marker="*", s=120, alpha=0.95, edgecolors="#0F172A", linewidths=0.7, zorder=5)
-        lbl = f"{gene} (Sanger)" if sanger else gene
+        lbl = f"{gene} (QC)" if sanger else gene
         ax.annotate(lbl, (dp, ab), xytext=(5, 4), textcoords="offset points", fontsize=7.5, fontweight="bold", color="#0F172A", zorder=6)
 
-    ax.axhspan(result.config.het_ab_min, result.config.het_ab_max, color="#DCFCE7", alpha=0.25, label=f"Het AB [{result.config.het_ab_min}-{result.config.het_ab_max}]")
-    ax.axhline(result.config.hom_ab_min, color="#15803D", linestyle="--", linewidth=1.0, label=f"Hom AB ≥ {result.config.hom_ab_min}")
-    ax.axhline(result.config.parent_ref_ab_max, color="#9333EA", linestyle=":", linewidth=1.1, label=f"Parent Ref ≤ {result.config.parent_ref_ab_max}")
-    ax.axvline(result.config.sanger_dp_threshold, color="#D97706", linestyle="--", linewidth=1.0, label=f"Sanger DP < {result.config.sanger_dp_threshold}x")
+    if result.analysis_context.value == "somatic":
+        s_vaf = result.config.effective_somatic_min_vaf()
+        s_dp = result.config.effective_somatic_min_dp()
+        ax.axhline(s_vaf, color="#15803D", linestyle="--", linewidth=1.1, label=f"Somatic VAF ≥ {s_vaf}")
+        ax.axvline(s_dp, color="#2563EB", linestyle="--", linewidth=1.0, label=f"Tumor DP ≥ {s_dp}x")
+    else:
+        ax.axhspan(result.config.het_ab_min, result.config.het_ab_max, color="#DCFCE7", alpha=0.25, label=f"Het AB [{result.config.het_ab_min}-{result.config.het_ab_max}]")
+        ax.axhline(result.config.hom_ab_min, color="#15803D", linestyle="--", linewidth=1.0, label=f"Hom AB ≥ {result.config.hom_ab_min}")
+        ax.axhline(result.config.parent_ref_ab_max, color="#9333EA", linestyle=":", linewidth=1.1, label=f"Parent Ref ≤ {result.config.parent_ref_ab_max}")
+        ax.axvline(result.config.sanger_dp_threshold, color="#D97706", linestyle="--", linewidth=1.0, label=f"Sanger DP < {result.config.sanger_dp_threshold}x")
 
     ax.set_ylim(-0.04, 1.06)
     ax.set_xlabel("Read Depth (DP)")
-    ax.set_ylabel("Allele Balance / VAF (AB)")
-    ax.set_title("Stage 1 & 7 Genotype QC: Allele Balance vs. Depth")
+    ax.set_ylabel("Allele Balance / Tumor VAF")
+    ax.set_title("Stage 1 & 7 Genotype QC: VAF / AB vs. Depth")
     ax.grid(True, linestyle="--", alpha=0.3)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=3, fontsize=7.2, framealpha=0.92)
 
@@ -329,14 +340,19 @@ def _draw_genome_architecture(ax: plt.Axes, result: PipelineRunResponse) -> None
         ax.set_title("Genomic Architecture of Prioritized Candidates")
         return
 
+    is_somatic = result.analysis_context.value == "somatic"
+    placed_arch: list[tuple[int, float]] = []
     for v in cands:
         cnum = _chrom_to_num(v.chrom)
         if cnum > 23:
             cnum = 23
         y = v.composite_rank_score
-        color = ACMG_COLORS.get(v.acmg_class, "#1F77B4")
+        color = _variant_color(v, is_somatic)
         ax.scatter(cnum, y, c=color, marker="*", s=140 if v.gene_of_interest_match else 115, edgecolors="#0F172A", linewidths=0.7, zorder=4)
-        ax.annotate(v.gene, (cnum, y), xytext=(0, 7), textcoords="offset points", ha="center", fontsize=7.8, fontweight="bold" if v.gene_of_interest_match else "normal")
+        clash = sum(1 for px, py in placed_arch if abs(px - cnum) <= 1 and abs(py - y) < 0.05)
+        dy = 7 if clash % 2 == 0 else -13
+        placed_arch.append((cnum, y))
+        ax.annotate(v.gene, (cnum, y), xytext=(0, dy), textcoords="offset points", ha="center", fontsize=7.8, fontweight="bold" if v.gene_of_interest_match else "normal")
 
     ax.set_xlim(0.3, 23.8)
     ys = [v.composite_rank_score for v in cands]
@@ -344,7 +360,12 @@ def _draw_genome_architecture(ax: plt.Axes, result: PipelineRunResponse) -> None
     ax.set_xlabel("Chromosome")
     ax.set_ylabel("Composite Priority Score")
     ax.set_title("Genomic Architecture of Prioritized Candidates")
-    patches = [mpatches.Patch(color=col, label=lbl) for lbl, col in list(ACMG_COLORS.items())[:3]]
+    lbls = (
+        [("Oncogenic", ACMG_COLORS["Pathogenic"]), ("Likely Oncogenic", ACMG_COLORS["Likely Pathogenic"]), ("VUS", ACMG_COLORS["VUS"])]
+        if is_somatic
+        else list(ACMG_COLORS.items())[:3]
+    )
+    patches = [mpatches.Patch(color=col, label=lbl) for lbl, col in lbls]
     ax.legend(handles=patches, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=3, fontsize=7.8, framealpha=0.92)
 
 
@@ -387,7 +408,7 @@ def render_chart_bytes(
     dpi: int = 300,
     highlight_genes: list[str] | None = None,
 ) -> bytes:
-    """Render any single figure or the 6-panel composite figure in 300+ DPI PNG, Vector PDF, or Lossless LZW TIFF."""
+    """Render any single figure or the 6-panel composite figure in Publication Quality PNG, Vector PDF, or Lossless LZW TIFF."""
     hl_set = {g.strip().upper() for g in (highlight_genes or []) if g.strip()}
 
     if chart_id == "composite_summary":
@@ -401,9 +422,9 @@ def render_chart_bytes(
         _draw_genome_architecture(axes[2, 1], result)
         oos = f" ({result.out_of_scope_label})" if result.out_of_scope_label else ""
         fig.suptitle(
-            f"VarPrio Report — {result.mode.upper()} | {result.analysis_context.value.upper()} ({result.input_schema}) | "
+            f"VarPrio Publication Quality Report — {result.assay_display_name} | {result.mode.upper()} ({result.input_schema}) | "
             f"In-Scope: {result.in_scope_variants_count} → {result.prioritized_count} SNVs{oos} | SVs: {result.sv_prioritized_count}",
-            fontsize=13,
+            fontsize=12.5,
             fontweight="bold",
         )
     else:
@@ -447,7 +468,7 @@ def render_pdf_clinical_report(
     result: PipelineRunResponse,
     highlight_genes: list[str] | None = None,
 ) -> bytes:
-    """Generate a publication-grade multi-page PDF report with tables + embedded 300 DPI composite figures."""
+    """Generate a publication-quality multi-page PDF report with tables + embedded composite figures."""
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=letter, topMargin=0.55 * inch, bottomMargin=0.55 * inch, leftMargin=0.55 * inch, rightMargin=0.55 * inch)
     styles = getSampleStyleSheet()
@@ -456,13 +477,12 @@ def render_pdf_clinical_report(
     body_style = ParagraphStyle("BodyCustom", parent=styles["BodyText"], fontSize=9, leading=12)
 
     story = []
-    story.append(Paragraph("Dual-Mode Human Variant Prioritization Report (Stages 1–8)", title_style))
+    story.append(Paragraph(f"VarPrio Clinical Variant Prioritization Report — {result.assay_display_name}", title_style))
     oos_txt = f" ({result.out_of_scope_label})" if result.out_of_scope_label else ""
     story.append(
         Paragraph(
-            f"<b>Run ID:</b> {result.run_id} &nbsp;|&nbsp; <b>Mode:</b> {result.mode.upper()} &nbsp;|&nbsp; "
-            f"<b>Scope:</b> {result.analysis_context.value.upper()} &nbsp;|&nbsp; "
-            f"<b>Input Schema:</b> {result.input_schema} &nbsp;|&nbsp; "
+            f"<b>Run ID:</b> {result.run_id} &nbsp;|&nbsp; <b>Assay:</b> {result.assay_display_name} &nbsp;|&nbsp; "
+            f"<b>Mode:</b> {result.mode.upper()} &nbsp;|&nbsp; <b>Input Schema:</b> {result.input_schema} &nbsp;|&nbsp; "
             f"<b>In-Scope Funnel:</b> {result.in_scope_variants_count} → {result.prioritized_count} SNVs/Indels{oos_txt} "
             f"&nbsp;|&nbsp; <b>SVs/CNVs:</b> {result.sv_prioritized_count}",
             body_style,
@@ -521,11 +541,10 @@ def render_pdf_clinical_report(
     story.append(ct)
     story.append(Spacer(1, 12))
 
-    # Embed 300 DPI Composite Summary Image
-    story.append(Paragraph("3. Integrated Multi-Panel Analytical Visualizations (300 DPI)", h2_style))
+    story.append(Paragraph("3. Integrated Multi-Panel Analytical Visualizations (Publication Quality)", h2_style))
     comp_png = render_chart_bytes(result, "composite_summary", fmt="png", dpi=300, highlight_genes=highlight_genes)
     img_stream = io.BytesIO(comp_png)
-    story.append(RLImage(img_stream, width=7.2 * inch, height=7.65 * inch))
+    story.append(RLImage(img_stream, width=7.2 * inch, height=6.3 * inch))
 
     doc.build(story)
     buf.seek(0)
