@@ -237,19 +237,21 @@ def test_publication_quality_exports_and_clean_frontend() -> None:
     assert csv_res.status_code == 200
     assert "Assay_Profile" in csv_res.text and "Unified_Tier_ID" in csv_res.text
 
-    # Verify UI labels: Prioritized Variants & Tier I-IV, Publication Quality (no 300 DPI), no demo, Render backend preserved
+    # Verify VarPrio v2.0 UI labels: 3-Phase, 4-Domain, 1-Click Demos, Publication Quality, Render backend preserved
     index_txt = (FRONTEND_DIR / "index.html").read_text(encoding="utf-8")
     assert "Prioritized Variants &amp; Tier I–IV" in index_txt
     assert "Publication Quality" in index_txt
-    assert "Germline WES" in index_txt and "Germline WGS" in index_txt
-    assert "Somatic WES" in index_txt and "Somatic WGS" in index_txt
+    assert "Instant Clinical Demo Cases (1-Click)" in index_txt
+    assert "Phase 1" in index_txt and "Phase 2" in index_txt and "Phase 3" in index_txt
+    assert "Germline" in index_txt and "Oncology" in index_txt and "Pathogens" in index_txt and "Cohort" in index_txt
+    assert "Waking Cloud Engine (~30s)" in index_txt
 
     app_txt = (FRONTEND_DIR / "app.js").read_text(encoding="utf-8")
     assert "https://varprio-fastapi-backend.onrender.com" in app_txt
+    assert "API Engine Ready" in app_txt
 
-    for fname in ("index.html", "app.js", "style.css"):
+    for fname in ("index.html", "app.js", "demos.js", "style.css"):
         txt = (FRONTEND_DIR / fname).read_text(encoding="utf-8").lower()
-        assert "demo" not in txt, f"Found 'demo' in {fname}"
         assert "300 dpi" not in txt and "300dpi" not in txt, f"Found '300 dpi' in {fname}"
         assert "netlify" not in txt, f"Found 'netlify' in {fname}"
 
@@ -294,11 +296,13 @@ def test_step_by_step_execution_and_benchmark_layout() -> None:
     assert all(st["stage_enabled"] is True for st in d_all["stage_funnel"])
     assert d_all["sv_prioritized_count"] == 2
 
-    # Verify horizontal step bar, untouched Section 4, and 4-Assay Benchmark tables in frontend
+    # Verify collapsible 8-stage drawer, horizontal step bar, action box, and 4-Assay Benchmark tables in frontend
     index_txt = (FRONTEND_DIR / "index.html").read_text(encoding="utf-8")
+    assert 'id="thresholdDrawer"' in index_txt
+    assert "Customize Statistical &amp; Assay Thresholds (8 Stages)" in index_txt
     assert 'id="stepPipelineBar"' in index_txt
     assert 'id="activeStepCard"' in index_txt
-    assert "<h2>4. Assay Parameters &amp; ClinGen SVI</h2>" in index_txt
+    assert 'id="clinicalActionBox"' in index_txt
     assert 'id="btnReoptimize"' in index_txt
     assert "4-Assay Benchmark Calibration &amp; ClinGen SVI Standards" in index_txt
     assert "Stage 1: Technical Quality &amp; Alignment Filtering" in index_txt

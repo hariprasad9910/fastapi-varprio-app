@@ -2,6 +2,13 @@
   publish = "frontend"
   command = "echo 'Static frontend ready for Netlify CDN'"
 
+# Proxy /api/* directly to the Render FastAPI backend to eliminate CORS errors
+[[redirects]]
+  from = "/api/*"
+  to = "https://varprio-fastapi-backend.onrender.com/api/:splat"
+  status = 200
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]

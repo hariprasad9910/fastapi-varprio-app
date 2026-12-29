@@ -3,365 +3,617 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VarPrio — Germline &amp; Somatic (WES / WGS) Variant Prioritization Platform</title>
+  <title>VarPrio v2.0 — 3-Phase Clinical &amp; Genomic Variant Interpretation Platform</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-badge">8-STAGE</div>
+      <div class="brand-badge">VARPRIO v2.0</div>
       <div>
-        <h1>VarPrio Clinical Variant Prioritization Engine</h1>
-        <p>Germline &amp; Somatic (WES / WGS) • VEP / ANNOVAR • ClinGen SVI Class 1–5 &amp; AMP Tier I–IV • Publication Quality Exports</p>
+        <h1>VarPrio Clinical &amp; Genomic Interpretation Engine</h1>
+        <p>3-Phase Architecture • 4 Domains (Germline, Somatic, Pathogen AMR, Cohort) • ClinGen SVI &amp; AMP/ASCO/CAP Tiers I–IV</p>
       </div>
     </div>
     <div class="topbar-actions">
-      <div class="api-pill" id="apiStatusPill">
+      <button type="button" class="btn-topbar" id="btnOpenBenchmarks">4-Assay Benchmarks</button>
+      <div class="api-pill waking" id="apiStatusPill" title="Cloud FastAPI engine status">
         <span class="dot"></span>
-        <span id="apiStatusText">Connecting...</span>
+        <span id="apiStatusText">Waking Cloud Engine (~30s) — Instant Demo Active</span>
       </div>
     </div>
   </header>
 
-  <main class="layout">
-    <!-- LEFT SIDEBAR: UPLOAD, MANDATORY ASSAY SELECTOR, COHORTS, GENE OPTIMIZER & THRESHOLDS -->
-    <aside class="sidebar">
-      <section class="panel">
-        <div class="panel-header">
-          <h2>1. Upload Annotated VCF &amp; Assay Type</h2>
+  <main class="page-shell">
+    <!-- PROMINENT 1-CLICK CLINICAL DEMO BAR -->
+    <section class="demo-bar" aria-label="Instant Clinical Demo Cases">
+      <div class="demo-bar-header">
+        <div>
+          <h2>⚡ Instant Clinical Demo Cases (1-Click)</h2>
+          <p>Zero-wait local clinical fallback datasets — explore all 4 domains immediately while the cloud engine warms up.</p>
         </div>
+      </div>
+      <div class="demo-grid">
+        <button type="button" class="demo-btn active" data-demo="dravet_trio">
+          <div class="demo-btn-top">
+            <span class="demo-domain-tag tag-germline">Domain 1 • Germline</span>
+            <span class="demo-metric">48,320 → 12</span>
+          </div>
+          <div class="demo-title">Pediatric Dravet Syndrome Trio</div>
+          <div class="demo-sub"><em>SCN1A</em> c.4933C&gt;T (p.Arg1645*) • de novo • Class 5 Pathogenic</div>
+        </button>
+
+        <button type="button" class="demo-btn" data-demo="luad_somatic">
+          <div class="demo-btn-top">
+            <span class="demo-domain-tag tag-somatic">Domain 2 • Oncology</span>
+            <span class="demo-metric">31,450 → 8</span>
+          </div>
+          <div class="demo-title">Lung Adenocarcinoma Tumor-Normal</div>
+          <div class="demo-sub"><em>EGFR</em> p.Leu858Arg (Tier I-A) • CHIP flag • TMB 14.2 mut/Mb</div>
+        </button>
+
+        <button type="button" class="demo-btn" data-demo="mtb_isolate">
+          <div class="demo-btn-top">
+            <span class="demo-domain-tag tag-pathogen">Domain 3 • Pathogen</span>
+            <span class="demo-metric">MDR-TB + Minor FQ</span>
+          </div>
+          <div class="demo-title"><em>M. tuberculosis</em> Clinical Isolate</div>
+          <div class="demo-sub"><em>rpoB</em> p.Ser450Leu • <em>katG</em> p.Ser315Thr • <em>gyrA</em> VAF 12%</div>
+        </button>
+
+        <button type="button" class="demo-btn" data-demo="cardiometabolic_cohort">
+          <div class="demo-btn-top">
+            <span class="demo-domain-tag tag-cohort">Domain 4 • Cohort</span>
+            <span class="demo-metric">n = 1,250</span>
+          </div>
+          <div class="demo-title">Cardiometabolic Burden &amp; PRS</div>
+          <div class="demo-sub"><em>LDLR</em> pLoF (p = 2.4e-8, OR = 4.6) • LDL-C PRS 96th %ile</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- PHASE 1: UNIVERSAL POST-ANNOTATION REFINEMENT -->
+    <section class="phase-card" id="phase1Section">
+      <div class="phase-head">
+        <div>
+          <div class="phase-title-row">
+            <span class="phase-badge p1">Phase 1</span>
+            <h2>Universal Post-Annotation Refinement (All Domains)</h2>
+          </div>
+          <p>Upload a <strong>VEP (<code>CSQ</code>)</strong> or <strong>ANNOVAR (<code>Func.refGene</code>)</strong> <code>PASS</code> VCF for automated QC, consequence, <em>in silico</em>, and conservation refinement.</p>
+        </div>
+        <span class="phase-meta-badge" id="activeAssayPill">Active Assay: Germline WES</span>
+      </div>
+
+      <div class="refinement-ribbon" aria-label="Automated Phase 1 Refinement Stages">
+        <div class="ribbon-step">
+          <strong>1. Tabular Parsing</strong>
+          <span>VEP CSQ / ANNOVAR Func.refGene</span>
+        </div>
+        <div class="ribbon-step">
+          <strong>2. Technical QC</strong>
+          <span>DP, GQ / TLOD, Allelic Balance</span>
+        </div>
+        <div class="ribbon-step">
+          <strong>3. Consequence Filter</strong>
+          <span>MANE Select &amp; SO impact classes</span>
+        </div>
+        <div class="ribbon-step">
+          <strong>4. In Silico Scores</strong>
+          <span>REVEL, AlphaMissense, SpliceAI, CADD</span>
+        </div>
+        <div class="ribbon-step">
+          <strong>5. Conservation</strong>
+          <span>PhyloP100way &amp; GERP++ RS</span>
+        </div>
+      </div>
+
+      <div class="upload-grid">
         <div class="form-group">
-          <label for="vcfFile">Annotated VCF (.vcf / .vcf.gz) <span class="req">*</span></label>
+          <label for="vcfFile">Annotated PASS VCF (.vcf / .vcf.gz) <span class="req">*</span></label>
           <input type="file" id="vcfFile" accept=".vcf,.gz,.vcf.gz" />
-          <small>Auto-detects VEP (CSQ), ANNOVAR (Func.refGene), and Tumor/Normal samples</small>
+          <small>Auto-detects VEP (<code>CSQ</code>), ANNOVAR (<code>Func.refGene</code>), &amp; Tumor/Normal columns</small>
         </div>
 
         <div class="form-group">
-          <label>Select Assay Classification <span class="req">*</span></label>
-          <div class="assay-grid" id="assaySelectorGrid">
-            <label class="assay-card" data-assay="germline_wes">
-              <input type="radio" name="assayProfile" value="germline_wes" />
-              <span class="assay-title">Germline WES</span>
-              <small>DP≥15x • GQ≥20 • Exome</small>
-            </label>
-            <label class="assay-card" data-assay="germline_wgs">
-              <input type="radio" name="assayProfile" value="germline_wgs" />
-              <span class="assay-title">Germline WGS</span>
-              <small>DP≥10x • Non-Coding</small>
-            </label>
-            <label class="assay-card" data-assay="somatic_wes">
-              <input type="radio" name="assayProfile" value="somatic_wes" />
-              <span class="assay-title">Somatic WES</span>
-              <small>DP≥30x • TLOD/VAF</small>
-            </label>
-            <label class="assay-card" data-assay="somatic_wgs">
-              <input type="radio" name="assayProfile" value="somatic_wgs" />
-              <span class="assay-title">Somatic WGS</span>
-              <small>DP≥20x • TERT/TMB</small>
-            </label>
-          </div>
-          <div class="assay-benchmark-box" id="assayBenchmarkNote">
-            Selected: <strong>None</strong> — pick an assay above, then configure Steps 1–8 horizontally.
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="pedFile">Optional Pedigree (.ped — Germline Trio)</label>
+          <label for="pedFile">Optional Trio Pedigree (.ped)</label>
           <input type="file" id="pedFile" accept=".ped,.txt" />
-          <small>Auto-activates Stage 5A Trio segregation for Germline WES/WGS</small>
+          <small>Auto-enables <em>de novo</em>, AR hom/comp-het, and X-linked segregation</small>
         </div>
+
         <div class="form-group">
-          <label for="hpoText">HPO Phenotype Terms (.txt or paste)</label>
+          <label for="hpoText">Optional HPO Phenotype Terms</label>
           <textarea id="hpoText" rows="2" placeholder="HP:0001250&#10;HP:0001263"></textarea>
           <input type="file" id="hpoFile" accept=".txt,.tsv" class="mt-xs" />
         </div>
-        <details class="sub-details">
-          <summary>Optional Stage 7 SV (AnnotSV) &amp; Stage 8 RNA-seq (DROP)</summary>
-          <div class="form-group mt-xs">
+      </div>
+
+      <details class="sub-details mt-xs">
+        <summary>Optional Multi-Omic &amp; Structural Uploads (Stage 7 AnnotSV SV/CNV &amp; Stage 8 DROP RNA-seq)</summary>
+        <div class="optional-uploads-grid">
+          <div class="form-group">
             <label for="svFile">AnnotSV TSV (.tsv)</label>
             <input type="file" id="svFile" accept=".tsv,.txt" />
           </div>
           <div class="form-group">
-            <label for="rnaFile">DROP OUTRIDER/FRASER TSV (.tsv)</label>
+            <label for="rnaFile">DROP OUTRIDER / FRASER TSV (.tsv)</label>
             <input type="file" id="rnaFile" accept=".tsv,.txt" />
           </div>
-        </details>
-        <button class="btn btn-primary w-full mt-sm" id="btnRunCustom">
-          Run Uploaded VCF (Current Step Mode)
-        </button>
-      </section>
+        </div>
+      </details>
 
-      <section class="panel">
-        <div class="panel-header">
-          <h2>2. Reference Clinical Cohorts</h2>
+      <div class="phase1-action-bar">
+        <div class="phase1-left-actions">
+          <button type="button" class="btn btn-primary" id="btnRunCustom">Run Uploaded VCF via Cloud API</button>
+          <button type="button" class="btn btn-outline" id="btnReoptimize" disabled>Live Re-Optimize Current Run</button>
         </div>
-        <div class="cohort-grid">
-          <button class="btn btn-primary" id="btnCohortGermlineWesTrio">
-            Germline WES Trio (VEP + PED + SV + RNA)
-          </button>
-          <button class="btn btn-secondary" id="btnCohortGermlineWesSingleton">
-            Germline WES Singleton (ANNOVAR)
-          </button>
-          <button class="btn btn-primary" id="btnCohortGermlineWgs">
-            Germline WGS Trio (Deep Intronic + UTR)
-          </button>
-          <button class="btn btn-accent" id="btnCohortSomaticWes">
-            Somatic WES Oncology (Tier I–IV + LOH)
-          </button>
-          <button class="btn btn-accent" id="btnCohortSomaticWgs">
-            Somatic WGS Oncology (TERT Promoter + Drivers)
-          </button>
+        <div class="cloud-cohorts-inline">
+          <span class="label-inline">Live FastAPI Cohorts:</span>
+          <button type="button" class="btn btn-sm btn-outline" id="btnCohortGermlineWesTrio">Germline WES Trio</button>
+          <button type="button" class="btn btn-sm btn-outline" id="btnCohortGermlineWesSingleton">ANNOVAR Singleton</button>
+          <button type="button" class="btn btn-sm btn-outline" id="btnCohortGermlineWgs">Germline WGS</button>
+          <button type="button" class="btn btn-sm btn-outline" id="btnCohortSomaticWes">Somatic WES</button>
+          <button type="button" class="btn btn-sm btn-outline" id="btnCohortSomaticWgs">Somatic WGS</button>
         </div>
-      </section>
+      </div>
 
-      <section class="panel">
-        <div class="panel-header">
-          <h2>3. Gene-of-Interest Optimizer</h2>
-        </div>
-        <div class="form-group">
-          <label for="targetGenesInput">Target Genes (comma/space separated)</label>
-          <input type="text" id="targetGenesInput" placeholder="e.g. SCN1A, PMM2, EGFR, TERT" />
-          <div class="chip-row mt-xs">
-            <button type="button" class="chip" data-genes="SCN1A,PMM2,ABCA4">Neuro/Epilepsy</button>
-            <button type="button" class="chip" data-genes="MYH7,MYBPC3,TTN,SCN5A">Cardio Panel</button>
-            <button type="button" class="chip" data-genes="EGFR,BRAF,TP53,PIK3CA,TERT">Oncology Panel</button>
-            <button type="button" class="chip" data-genes="">Clear</button>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="geneOptMode">Optimization Strategy</label>
-          <select id="geneOptMode">
-            <option value="boost_priority" selected>Boost Priority (Score Bonus + Highlight)</option>
-            <option value="panel_plus_novel">Target Panel First + Top Novel/Actionable</option>
-            <option value="filter_only">Filter Only (Restrict to Target Genes)</option>
-            <option value="off">Off (Unbiased Genome-Wide)</option>
-          </select>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="genePriorityBonus">Priority Bonus</label>
-            <input type="number" id="genePriorityBonus" value="0.25" min="0" max="1" step="0.05" />
-          </div>
-          <div class="form-group checkbox-wrap">
-            <label>
-              <input type="checkbox" id="relaxedTargetAf" />
-              Relax AF ≤1% for target genes
-            </label>
-          </div>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-header">
-          <h2>4. Assay Parameters &amp; ClinGen SVI</h2>
-        </div>
-        <div class="svi-checks">
-          <label title="ClinGen SVI (2020) strictly caps PM2 at Supporting (+1)">
-            <input type="checkbox" checked disabled />
-            ClinGen SVI 2020: PM2_Supporting (+1 max)
-          </label>
-          <label title="Biesecker & Harrison (2018) ClinGen SVI removed PP5/BP6; ClinVar shown as informational badge only">
-            <input type="checkbox" checked disabled />
-            ClinGen SVI 2018: PP5/BP6 Removed (ClinVar Info Only)
-          </label>
-          <label title="PS2 requires confirmed maternity & paternity; unconfirmed uses PM6">
-            <input type="checkbox" id="parentageConfirmed" checked />
-            Parentage Confirmed (PS2 vs PM6)
-          </label>
-        </div>
-
-        <details class="sub-details mt-xs">
-          <summary>Fine-Tune Stage 1–8 Thresholds</summary>
-          <div class="threshold-grid mt-xs">
-            <div><label>Pedigree Mode</label>
-              <select id="forceMode">
-                <option value="auto" selected>Auto (.PED)</option>
-                <option value="trio">Force Trio</option>
-                <option value="singleton">Force Singleton</option>
+      <!-- COLLAPSIBLE 8-STAGE CUSTOMIZATION DRAWER (CLOSED BY DEFAULT) -->
+      <details class="threshold-drawer" id="thresholdDrawer">
+        <summary class="threshold-drawer-summary">
+          <span>⚙️ Customize Statistical &amp; Assay Thresholds (8 Stages)</span>
+          <span class="drawer-hint">Click to expand S1–S8 controls, Gene-of-Interest Optimizer &amp; ClinGen SVI rules</span>
+        </summary>
+        <div class="threshold-drawer-body">
+          <div class="step-nav-header">
+            <div>
+              <h3>Stage-by-Stage Parameter Selector &amp; Optimizer (S1–S8)</h3>
+              <p class="step-nav-sub">Select any stage to tune metrics, test progressively (1→N) or individually, or connect all 8 stages end-to-end.</p>
+            </div>
+            <div class="step-exec-controls">
+              <select id="stepExecMode" title="Choose stage execution scope">
+                <option value="connected" selected>Run All Checked / Connected Steps (1–8)</option>
+                <option value="progressive">Run Progressive (Steps 1 → Selected)</option>
+                <option value="single">Run Selected Step Only</option>
               </select>
+              <button type="button" class="btn btn-sm btn-primary" id="btnRunStep">Optimize &amp; Execute Step</button>
+              <button type="button" class="btn btn-sm btn-accent" id="btnRunAllSteps">Connect &amp; Run All 8 Steps</button>
             </div>
-            <div><label>Min DP</label><input type="number" id="minDp" value="15" /></div>
-            <div><label>Min GQ (Germline)</label><input type="number" id="minGq" value="20" /></div>
-            <div><label>Parent AB≤</label><input type="number" id="parentAbMax" value="0.02" step="0.01" /></div>
-            <div><label>Somatic VAF≥</label><input type="number" id="somaticMinVaf" value="0.05" step="0.01" /></div>
-            <div><label>Tumor Purity</label><input type="number" id="tumorPurity" value="0.60" min="0.1" max="1" step="0.05" /></div>
-            <div><label>Dom AF&lt;</label><input type="number" id="domAf" value="0.0001" step="0.00005" /></div>
-            <div><label>Rec AF&lt;</label><input type="number" id="recAf" value="0.01" step="0.001" /></div>
-            <div><label>REVEL PP3≥</label><input type="number" id="revelMin" value="0.644" step="0.01" /></div>
-            <div><label>SpliceAI≥</label><input type="number" id="spliceaiMin" value="0.20" step="0.05" /></div>
-            <div><label>v4.1 LOEUF&lt;</label><input type="number" id="loeufMax" value="0.60" step="0.05" /></div>
-            <div><label>Exomiser≥</label><input type="number" id="exomiserMin" value="0.80" step="0.05" /></div>
           </div>
-        </details>
 
-        <button class="btn btn-primary w-full mt-sm" id="btnReoptimize" disabled>
-          Live Re-Optimize Current Run
-        </button>
-      </section>
-    </aside>
+          <div class="step-bar" id="stepPipelineBar" role="tablist" aria-label="Pipeline Steps 1 to 8">
+            <div class="step-pill selected" data-step="1">
+              <div class="step-pill-top">
+                <span class="step-num">S1</span>
+                <label class="step-chk-label" title="Include Step 1">
+                  <input type="checkbox" class="step-include-chk" data-step-chk="1" checked /> Req
+                </label>
+              </div>
+              <div class="step-pill-title">Technical QC</div>
+              <div class="step-pill-stat" id="stepStat1">DP • GQ/TLOD • AB/VAF</div>
+            </div>
 
-    <!-- MAIN CONTENT -->
-    <section class="workspace">
-      <!-- HORIZONTAL STEP-BY-STEP SELECTABLE PIPELINE BAR -->
-      <div class="card step-navigator-card">
-        <div class="step-nav-header">
-          <div>
-            <h2>Horizontal Step-by-Step Pipeline Selector &amp; Metric Optimizer</h2>
-            <p class="step-nav-sub">
-              Click any step below to configure only its required metrics &amp; operation, test individually or step 1→N, or connect all 8 steps together.
-            </p>
+            <div class="step-pill" data-step="2">
+              <div class="step-pill-top">
+                <span class="step-num">S2</span>
+                <label class="step-chk-label" title="Include Step 2">
+                  <input type="checkbox" class="step-include-chk" data-step-chk="2" checked /> Req
+                </label>
+              </div>
+              <div class="step-pill-title">Population AF</div>
+              <div class="step-pill-stat" id="stepStat2">gnomAD v4.1 • Whitelists</div>
+            </div>
+
+            <div class="step-pill" data-step="3">
+              <div class="step-pill-top">
+                <span class="step-num">S3</span>
+                <label class="step-chk-label" title="Include Step 3">
+                  <input type="checkbox" class="step-include-chk" data-step-chk="3" checked /> Req
+                </label>
+              </div>
+              <div class="step-pill-title">MANE &amp; Impact</div>
+              <div class="step-pill-stat" id="stepStat3">SO Impact • PhyloP100</div>
+            </div>
+
+            <div class="step-pill" data-step="4">
+              <div class="step-pill-top">
+                <span class="step-num">S4</span>
+                <label class="step-chk-label" title="Include Step 4">
+                  <input type="checkbox" class="step-include-chk" data-step-chk="4" checked /> Req
+                </label>
+              </div>
+              <div class="step-pill-title">In Silico &amp; LOEUF</div>
+              <div class="step-pill-stat" id="stepStat4">REVEL • AM • SpliceAI</div>
+            </div>
+
+            <div class="step-pill" data-step="5">
+              <div class="step-pill-top">
+                <span class="step-num">S5</span>
+                <label class="step-chk-label" title="Include Step 5">
+                  <input type="checkbox" class="step-include-chk" data-step-chk="5" checked /> Req
+                </label>
+              </div>
+              <div class="step-pill-title">Segregation / CCF</div>
+              <div class="step-pill-stat" id="stepStat5">.PED Trio • Clonality/LOH</div>
+            </div>
+
+            <div class="step-pill" data-step="6">
+              <div class="step-pill-top">
+                <span class="step-num">S6</span>
+                <label class="step-chk-label" title="Include Step 6">
+                  <input type="checkbox" class="step-include-chk" data-step-chk="6" checked /> Req
+                </label>
+              </div>
+              <div class="step-pill-title">ACMG &amp; Tier I–IV</div>
+              <div class="step-pill-stat" id="stepStat6">Exomiser • VICC • AMP</div>
+            </div>
+
+            <div class="step-pill" data-step="7">
+              <div class="step-pill-top">
+                <span class="step-num">S7</span>
+                <label class="step-chk-label" title="Include Step 7">
+                  <input type="checkbox" class="step-include-chk" data-step-chk="7" checked /> Req
+                </label>
+              </div>
+              <div class="step-pill-title">SV/CNV &amp; Lab QC</div>
+              <div class="step-pill-stat" id="stepStat7">AnnotSV • Visual QC</div>
+            </div>
+
+            <div class="step-pill" data-step="8">
+              <div class="step-pill-top">
+                <span class="step-num">S8</span>
+                <label class="step-chk-label" title="Include Step 8">
+                  <input type="checkbox" class="step-include-chk" data-step-chk="8" checked /> Req
+                </label>
+              </div>
+              <div class="step-pill-title">RNA-seq &amp; Follow-up</div>
+              <div class="step-pill-stat" id="stepStat8">DROP PS3 • GeneMatcher</div>
+            </div>
+
+            <div class="step-pill step-pill-all" data-step="ALL">
+              <div class="step-pill-top">
+                <span class="step-num">1–8</span>
+                <span class="step-all-tag">FULL</span>
+              </div>
+              <div class="step-pill-title">Connect All 8 Steps</div>
+              <div class="step-pill-stat" id="stepStatAll">End-to-End Pipeline</div>
+            </div>
           </div>
-          <div class="step-exec-controls">
-            <select id="stepExecMode" title="Choose whether to execute only the selected step, progressively 1 to N, or all checked steps">
-              <option value="connected" selected>Run All Checked / Connected Steps (1–8)</option>
-              <option value="progressive">Run Progressive (Steps 1 → Selected)</option>
-              <option value="single">Run Selected Step Only</option>
-            </select>
-            <button type="button" class="btn btn-sm btn-primary" id="btnRunStep">Optimize &amp; Execute Step</button>
-            <button type="button" class="btn btn-sm btn-accent" id="btnRunAllSteps">Connect &amp; Run All 8 Steps</button>
-            <button type="button" class="btn btn-sm btn-outline" id="btnOpenBenchmarks">4-Assay Benchmarks</button>
+
+          <div class="step-workspace-card" id="activeStepCard"></div>
+
+          <div class="drawer-secondary-grid">
+            <div class="drawer-subpanel">
+              <h4>Gene-of-Interest Optimizer</h4>
+              <div class="form-group">
+                <label for="targetGenesInput">Target Genes (comma/space separated)</label>
+                <input type="text" id="targetGenesInput" placeholder="e.g. SCN1A, PMM2, EGFR, LDLR" />
+                <div class="chip-row mt-xs">
+                  <button type="button" class="chip" data-genes="SCN1A,PMM2,ABCA4">Neuro/Epilepsy</button>
+                  <button type="button" class="chip" data-genes="MYH7,MYBPC3,TTN,SCN5A">Cardio Panel</button>
+                  <button type="button" class="chip" data-genes="EGFR,BRAF,TP53,PIK3CA,TERT">Oncology Panel</button>
+                  <button type="button" class="chip" data-genes="">Clear</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="geneOptMode">Optimization Strategy</label>
+                <select id="geneOptMode">
+                  <option value="boost_priority" selected>Boost Priority (Score Bonus + Highlight)</option>
+                  <option value="panel_plus_novel">Target Panel First + Top Novel/Actionable</option>
+                  <option value="filter_only">Filter Only (Restrict to Target Genes)</option>
+                  <option value="off">Off (Unbiased Genome-Wide)</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="genePriorityBonus">Priority Bonus</label>
+                  <input type="number" id="genePriorityBonus" value="0.25" min="0" max="1" step="0.05" />
+                </div>
+                <div class="form-group checkbox-wrap">
+                  <label>
+                    <input type="checkbox" id="relaxedTargetAf" />
+                    Relax AF ≤1% for target genes
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="drawer-subpanel">
+              <h4>ClinGen SVI Rules &amp; Core Cutoffs</h4>
+              <div class="svi-checks">
+                <label><input type="checkbox" checked disabled /> ClinGen SVI 2020: PM2_Supporting (+1 max)</label>
+                <label><input type="checkbox" checked disabled /> ClinGen SVI 2018: PP5/BP6 Removed (ClinVar Info Only)</label>
+                <label><input type="checkbox" id="parentageConfirmed" checked /> Parentage Confirmed (PS2 vs PM6)</label>
+              </div>
+              <div class="threshold-grid">
+                <div><label>Pedigree Mode</label>
+                  <select id="forceMode">
+                    <option value="auto" selected>Auto (.PED)</option>
+                    <option value="trio">Force Trio</option>
+                    <option value="singleton">Force Singleton</option>
+                  </select>
+                </div>
+                <div><label>Min DP</label><input type="number" id="minDp" value="15" /></div>
+                <div><label>Min GQ (Germline)</label><input type="number" id="minGq" value="20" /></div>
+                <div><label>Parent AB≤</label><input type="number" id="parentAbMax" value="0.02" step="0.01" /></div>
+                <div><label>Somatic VAF≥</label><input type="number" id="somaticMinVaf" value="0.05" step="0.01" /></div>
+                <div><label>Tumor Purity</label><input type="number" id="tumorPurity" value="0.60" min="0.1" max="1" step="0.05" /></div>
+                <div><label>Dom AF&lt;</label><input type="number" id="domAf" value="0.0001" step="0.00005" /></div>
+                <div><label>Rec AF&lt;</label><input type="number" id="recAf" value="0.01" step="0.001" /></div>
+                <div><label>REVEL PP3≥</label><input type="number" id="revelMin" value="0.644" step="0.01" /></div>
+                <div><label>SpliceAI≥</label><input type="number" id="spliceaiMin" value="0.20" step="0.05" /></div>
+                <div><label>v4.1 LOEUF&lt;</label><input type="number" id="loeufMax" value="0.60" step="0.05" /></div>
+                <div><label>Exomiser≥</label><input type="number" id="exomiserMin" value="0.80" step="0.05" /></div>
+              </div>
+              <div id="assayBenchmarkNote" class="mt-xs" style="font-size:11px;color:#475569;">
+                Selected Assay: <strong>Germline WES</strong>
+              </div>
+            </div>
           </div>
         </div>
+      </details>
+    </section>
 
-        <div class="step-bar" id="stepPipelineBar" role="tablist" aria-label="Pipeline Steps 1 to 8">
-          <div class="step-pill selected" data-step="1">
-            <div class="step-pill-top">
-              <span class="step-num">S1</span>
-              <label class="step-chk-label" title="Include Step 1 in connected pipeline">
-                <input type="checkbox" class="step-include-chk" data-step-chk="1" checked /> Req
-              </label>
-            </div>
-            <div class="step-pill-title">Technical QC</div>
-            <div class="step-pill-stat" id="stepStat1">DP • GQ/TLOD • AB/VAF</div>
+    <!-- PHASE 2: DOMAIN-SPECIFIC INTERPRETATION (4 SELECTABLE CARDS) -->
+    <section class="phase-card" id="phase2Section">
+      <div class="phase-head">
+        <div>
+          <div class="phase-title-row">
+            <span class="phase-badge p2">Phase 2</span>
+            <h2>Domain-Specific Interpretation (4 Clinical &amp; Genomic Domains)</h2>
           </div>
-
-          <div class="step-pill" data-step="2">
-            <div class="step-pill-top">
-              <span class="step-num">S2</span>
-              <label class="step-chk-label" title="Include Step 2 in connected pipeline">
-                <input type="checkbox" class="step-include-chk" data-step-chk="2" checked /> Req
-              </label>
-            </div>
-            <div class="step-pill-title">Population AF</div>
-            <div class="step-pill-stat" id="stepStat2">gnomAD v4.1 • Whitelists</div>
-          </div>
-
-          <div class="step-pill" data-step="3">
-            <div class="step-pill-top">
-              <span class="step-num">S3</span>
-              <label class="step-chk-label" title="Include Step 3 in connected pipeline">
-                <input type="checkbox" class="step-include-chk" data-step-chk="3" checked /> Req
-              </label>
-            </div>
-            <div class="step-pill-title">MANE &amp; Impact</div>
-            <div class="step-pill-stat" id="stepStat3">SO Impact • PhyloP100</div>
-          </div>
-
-          <div class="step-pill" data-step="4">
-            <div class="step-pill-top">
-              <span class="step-num">S4</span>
-              <label class="step-chk-label" title="Include Step 4 in connected pipeline">
-                <input type="checkbox" class="step-include-chk" data-step-chk="4" checked /> Req
-              </label>
-            </div>
-            <div class="step-pill-title">In Silico &amp; LOEUF</div>
-            <div class="step-pill-stat" id="stepStat4">REVEL • AM • SpliceAI</div>
-          </div>
-
-          <div class="step-pill" data-step="5">
-            <div class="step-pill-top">
-              <span class="step-num">S5</span>
-              <label class="step-chk-label" title="Include Step 5 in connected pipeline">
-                <input type="checkbox" class="step-include-chk" data-step-chk="5" checked /> Req
-              </label>
-            </div>
-            <div class="step-pill-title">Segregation / CCF</div>
-            <div class="step-pill-stat" id="stepStat5">.PED Trio • Clonality/LOH</div>
-          </div>
-
-          <div class="step-pill" data-step="6">
-            <div class="step-pill-top">
-              <span class="step-num">S6</span>
-              <label class="step-chk-label" title="Include Step 6 in connected pipeline">
-                <input type="checkbox" class="step-include-chk" data-step-chk="6" checked /> Req
-              </label>
-            </div>
-            <div class="step-pill-title">ACMG &amp; Tier I–IV</div>
-            <div class="step-pill-stat" id="stepStat6">Exomiser • VICC • AMP</div>
-          </div>
-
-          <div class="step-pill" data-step="7">
-            <div class="step-pill-top">
-              <span class="step-num">S7</span>
-              <label class="step-chk-label" title="Include Step 7 in connected pipeline">
-                <input type="checkbox" class="step-include-chk" data-step-chk="7" checked /> Req
-              </label>
-            </div>
-            <div class="step-pill-title">SV/CNV &amp; Lab QC</div>
-            <div class="step-pill-stat" id="stepStat7">AnnotSV • Visual QC</div>
-          </div>
-
-          <div class="step-pill" data-step="8">
-            <div class="step-pill-top">
-              <span class="step-num">S8</span>
-              <label class="step-chk-label" title="Include Step 8 in connected pipeline">
-                <input type="checkbox" class="step-include-chk" data-step-chk="8" checked /> Req
-              </label>
-            </div>
-            <div class="step-pill-title">RNA-seq &amp; Follow-up</div>
-            <div class="step-pill-stat" id="stepStat8">DROP PS3 • GeneMatcher</div>
-          </div>
-
-          <div class="step-pill step-pill-all" data-step="ALL">
-            <div class="step-pill-top">
-              <span class="step-num">1–8</span>
-              <span class="step-all-tag">FULL</span>
-            </div>
-            <div class="step-pill-title">Connect All 8 Steps</div>
-            <div class="step-pill-stat" id="stepStatAll">End-to-End Pipeline</div>
-          </div>
+          <p>Choose an interpretation domain to calibrate statistical rules, classification standards, and Phase 3 clinical actions.</p>
         </div>
-
-        <!-- FOCUSED ACTIVE STEP CONFIGURATION & OPERATION SECTION -->
-        <div class="step-workspace-card" id="activeStepCard"></div>
+        <span class="phase-meta-badge" id="activeDomainPill">Active: Domain 1 — Germline</span>
       </div>
 
-      <div id="emptyState" class="empty-card">
-        <h2>Assay-Calibrated Variant Prioritization Workbench</h2>
-        <p>
-          Upload an annotated VCF and choose <strong>Germline WES</strong>, <strong>Germline WGS</strong>,
-          <strong>Somatic WES</strong>, or <strong>Somatic WGS</strong> — or launch a <strong>Reference Clinical Cohort</strong>
-          on the left. Optimize each step horizontally above or inspect biological/statistical rules in
-          <strong>4-Assay Benchmark Calibration &amp; ClinGen SVI Standards</strong>.
-        </p>
+      <div class="domain-grid" id="domainCardsGrid">
+        <!-- Domain 1 -->
+        <article class="domain-card selected" data-domain="germline" data-demo="dravet_trio">
+          <div class="domain-card-top">
+            <div>
+              <span class="demo-domain-tag tag-germline">Domain 1</span>
+              <h3>Human Germline &amp; Rare Disease (WES / WGS)</h3>
+            </div>
+            <span class="active-check" id="chkDomainGermline">● Active</span>
+          </div>
+          <p class="domain-card-pipeline">
+            gnomAD v4.1 AF (<code>&lt;0.1%</code> rare pool / AD <code>&lt;0.01%</code>), Trio <em>de novo</em> / AR / AD segregation, HPO phenotype ranking, and ClinGen SVI 5-Tier classification (<code>PM2_Supporting</code> cap, Pejaver REVEL).
+          </p>
+          <div class="domain-standards">
+            <span class="std-pill">gnomAD v4.1</span>
+            <span class="std-pill">ClinGen SVI Class 1–5</span>
+            <span class="std-pill">Exomiser HPO</span>
+            <span class="std-pill">Trio .PED</span>
+          </div>
+          <div class="domain-card-footer">
+            <div class="assay-toggle" data-toggle-domain="germline">
+              <button type="button" class="assay-toggle-btn active" data-assay-btn="germline_wes">WES</button>
+              <button type="button" class="assay-toggle-btn" data-assay-btn="germline_wgs">WGS</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" data-launch-demo="dravet_trio">⚡ Load Dravet Trio Demo</button>
+          </div>
+        </article>
+
+        <!-- Domain 2 -->
+        <article class="domain-card" data-domain="somatic" data-demo="luad_somatic">
+          <div class="domain-card-top">
+            <div>
+              <span class="demo-domain-tag tag-somatic">Domain 2</span>
+              <h3>Clinical Oncology / Somatic (WES / WGS)</h3>
+            </div>
+            <span class="active-check hidden" id="chkDomainSomatic">● Active</span>
+          </div>
+          <p class="domain-card-pipeline">
+            Tumor-Normal subtraction, Mutect2 <code>TLOD ≥ 6.3</code> &amp; <code>GERMQ ≥ 20</code>, CHIP artifact filtering (<em>DNMT3A/TET2</em>), VAF/CCF/LOH clonality, TMB/MSI/HRD signatures, and VICC + AMP/ASCO/CAP Tiers I–IV.
+          </p>
+          <div class="domain-standards">
+            <span class="std-pill">Mutect2 TLOD/GERMQ</span>
+            <span class="std-pill">CHIP Filter</span>
+            <span class="std-pill">TMB / MSI / HRD</span>
+            <span class="std-pill">AMP Tiers I–IV</span>
+          </div>
+          <div class="domain-card-footer">
+            <div class="assay-toggle" data-toggle-domain="somatic">
+              <button type="button" class="assay-toggle-btn active" data-assay-btn="somatic_wes">WES</button>
+              <button type="button" class="assay-toggle-btn" data-assay-btn="somatic_wgs">WGS</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-accent" data-launch-demo="luad_somatic">⚡ Load LUAD Oncology Demo</button>
+          </div>
+        </article>
+
+        <!-- Domain 3 -->
+        <article class="domain-card" data-domain="pathogen" data-demo="mtb_isolate">
+          <div class="domain-card-top">
+            <div>
+              <span class="demo-domain-tag tag-pathogen">Domain 3</span>
+              <h3>Pathogens &amp; Infectious Disease (Microbial WGS)</h3>
+            </div>
+            <span class="active-check hidden" id="chkDomainPathogen">● Active</span>
+          </div>
+          <p class="domain-card-pipeline">
+            Antimicrobial Resistance (AMR) SNP &amp; gene profiling (CARD / ResFinder / WHO Catalogue), virulence &amp; lineage serotyping markers, and Intra-Host Minor Variant detection (<code>VAF &lt; 50%</code> emerging resistance).
+          </p>
+          <div class="domain-standards">
+            <span class="std-pill">CARD / ResFinder</span>
+            <span class="std-pill">WHO AMR Grp 1</span>
+            <span class="std-pill">Virulence / Serotyping</span>
+            <span class="std-pill">Intra-Host VAF&lt;50%</span>
+          </div>
+          <div class="domain-card-footer">
+            <span class="std-pill">Microbial WGS • Client Engine</span>
+            <button type="button" class="btn btn-sm btn-secondary" data-launch-demo="mtb_isolate">⚡ Load M. tb MDR Demo</button>
+          </div>
+        </article>
+
+        <!-- Domain 4 -->
+        <article class="domain-card" data-domain="cohort" data-demo="cardiometabolic_cohort">
+          <div class="domain-card-top">
+            <div>
+              <span class="demo-domain-tag tag-cohort">Domain 4</span>
+              <h3>Cohort &amp; Population Discovery</h3>
+            </div>
+            <span class="active-check hidden" id="chkDomainCohort">● Active</span>
+          </div>
+          <p class="domain-card-pipeline">
+            Rare-variant gene burden enrichment (<code>SKAT-O</code> / burden testing), Polygenic Risk Score (PRS) percentile estimation, and population stratification control (<code>PC1–PC4</code>, genomic inflation <code>λ_GC</code>).
+          </p>
+          <div class="domain-standards">
+            <span class="std-pill">SKAT-O Burden</span>
+            <span class="std-pill">PRS Percentiles</span>
+            <span class="std-pill">PC1–PC4 / λ_GC</span>
+            <span class="std-pill">Firth OR</span>
+          </div>
+          <div class="domain-card-footer">
+            <span class="std-pill">Population Stats • Client Engine</span>
+            <button type="button" class="btn btn-sm btn-cohort" data-launch-demo="cardiometabolic_cohort">⚡ Load Cardiometabolic Demo</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PHASE 3: CLINICAL ACTION, ORTHOGONAL VALIDATION & REPORTING -->
+    <section class="phase-card" id="phase3Section">
+      <div class="phase-head">
+        <div>
+          <div class="phase-title-row">
+            <span class="phase-badge p3">Phase 3</span>
+            <h2>Clinical Action, Orthogonal Validation &amp; Reporting</h2>
+          </div>
+          <p id="phase3Subtitle">Executive prioritization metrics, domain-tailored wet-lab validation routing, expandable variant evidence, and publication-grade exports.</p>
+        </div>
+        <span class="phase-meta-badge" id="runSourceBadge">Instant Local Demo</span>
       </div>
 
-      <div id="resultsContainer" class="hidden">
-        <!-- KPI SUMMARY STRIP -->
+      <div id="emptyState" class="empty-card hidden">
+        <h3>Select a 1-Click Clinical Demo or Upload a VCF in Phase 1</h3>
+        <p>Results, 4 Executive KPI Cards, Wet-Lab Action Routing, and Exports will appear immediately.</p>
+      </div>
+
+      <div id="resultsContainer">
+        <!-- 4 EXECUTIVE KPI CARDS -->
         <div class="kpi-strip" id="kpiStrip"></div>
 
-        <!-- ASSAY RATIONALE & SIGNATURES BANNER -->
-        <div class="assay-banner hidden" id="assayBanner"></div>
+        <!-- DOMAIN CONTEXT & SIGNATURES BANNER -->
+        <div class="assay-banner" id="assayBanner"></div>
 
-        <!-- TAB BAR -->
-        <div class="tabs">
-          <button class="tab-btn active" data-tab="tabOverview">Stage 1–8 Funnel</button>
-          <button class="tab-btn" data-tab="tabVariants">Prioritized Variants &amp; Tier I–IV</button>
-          <button class="tab-btn" data-tab="tabVisuals">Visual Insights &amp; Publication Quality Exports</button>
-          <button class="tab-btn" data-tab="tabAudit">SV/CNV &amp; Audit Log</button>
-          <button class="tab-btn" data-tab="tabGuidelines">Assay Benchmarks &amp; ClinGen SVI</button>
+        <!-- PHASE 3 WET-LAB & CLINICAL ACTION BOX -->
+        <div class="clinical-action-box" id="clinicalActionBox"></div>
+
+        <!-- PERSISTENT EXPORT TOOLBAR -->
+        <div class="export-toolbar" aria-label="Clinical and Publication Exports">
+          <span class="export-toolbar-label">Export Reports, Figures &amp; Tables (Publication Quality):</span>
+          <div class="export-inline">
+            <button type="button" class="btn btn-sm btn-primary" onclick="exportPdfReport()">Clinical PDF Report</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="exportChart('composite_summary','png',300)">6-Panel Master Composite</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','png',300)">PNG</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','pdf',300)">PDF</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','tiff',300)">TIFF</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="exportTable('csv')">CSV</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="exportTable('tsv')">TSV</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="exportTable('json')">JSON</button>
+          </div>
         </div>
 
-        <!-- TAB 1: OVERVIEW & FUNNEL -->
-        <div class="tab-pane active" id="tabOverview">
+        <!-- NAVIGATION TABS -->
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="tabVariants">Prioritized Variants &amp; Tier I–IV</button>
+          <button type="button" class="tab-btn" data-tab="tabOverview">Stage 1–8 Funnel</button>
+          <button type="button" class="tab-btn" data-tab="tabVisuals">Visual Insights &amp; Publication Quality Exports</button>
+          <button type="button" class="tab-btn" data-tab="tabAudit">SV/CNV &amp; Audit Log</button>
+          <button type="button" class="tab-btn" data-tab="tabGuidelines">Assay Benchmarks &amp; ClinGen SVI</button>
+        </div>
+
+        <!-- TAB 1 (DEFAULT): INTERACTIVE PRIORITIZED VARIANTS WITH EXPANDABLE EVIDENCE -->
+        <div class="tab-pane active" id="tabVariants">
           <div class="card">
             <div class="card-header">
-              <h3>8-Stage Variant Attrition &amp; Assay-Specific Cutoffs</h3>
+              <div>
+                <h3>Prioritized Variants &amp; Actionable Findings</h3>
+                <small style="color:var(--muted);">Click any row to expand or collapse full stage-by-stage clinical evidence breakdown.</small>
+              </div>
+              <div class="filter-bar">
+                <input type="text" id="variantSearch" placeholder="Filter gene, tier, drug, CHIP, VAF..." />
+                <select id="originFilter">
+                  <option value="ALL">All Origins / Types</option>
+                  <option value="Germline">Germline</option>
+                  <option value="Somatic">Somatic</option>
+                  <option value="Pathogen AMR">Pathogen AMR</option>
+                  <option value="Virulence / Lineage">Virulence / Lineage</option>
+                  <option value="Gene Burden">Gene Burden (SKAT-O)</option>
+                  <option value="Polygenic Score">Polygenic Score (PRS)</option>
+                  <option value="SV/CNV">SV/CNV</option>
+                </select>
+                <select id="acmgFilter">
+                  <option value="ALL">All Classes / Tiers</option>
+                  <option value="Pathogenic">Class 5 / Pathogenic / Sig</option>
+                  <option value="Likely Pathogenic">Class 4 / Likely Pathogenic</option>
+                  <option value="VUS">Class 3 / VUS / Monitor</option>
+                  <option value="Tier IA">Somatic Tier IA</option>
+                  <option value="Tier IB">Somatic Tier IB</option>
+                  <option value="Tier IIC">Somatic Tier IIC</option>
+                  <option value="Tier IID">Somatic Tier IID</option>
+                  <option value="Tier III">Somatic Tier III</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="variantsTable">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Gene / Locus</th>
+                    <th>Type</th>
+                    <th>Variant / Change</th>
+                    <th>Consequence / Ref</th>
+                    <th>Track / Clonality / Stat</th>
+                    <th>GT / DP / VAF</th>
+                    <th>AF / Effect</th>
+                    <th>In Silico &amp; LOEUF</th>
+                    <th>Classification / Evidence</th>
+                    <th>Unified Tier / Action</th>
+                    <th>Phase 3 QC</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card mt-md">
+            <div class="card-header">
+              <h3>Gene / Signal-Level Prioritization Summary</h3>
+            </div>
+            <div class="table-wrap">
+              <table id="geneSummaryTable">
+                <thead>
+                  <tr>
+                    <th>Gene / Signal</th>
+                    <th>Origin(s)</th>
+                    <th>Priority Flag</th>
+                    <th>Count</th>
+                    <th>Best Classification / Tier</th>
+                    <th>Max Score</th>
+                    <th>Priority Rank</th>
+                    <th>LOEUF</th>
+                    <th>Mode / Track</th>
+                    <th>RNA PS3</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: STAGE 1-8 FUNNEL -->
+        <div class="tab-pane" id="tabOverview">
+          <div class="card">
+            <div class="card-header">
+              <h3>8-Stage Variant Attrition &amp; Standardized Cutoffs</h3>
               <div class="export-inline">
-                <button class="btn btn-sm btn-outline" onclick="exportTable('csv')">Export CSV</button>
-                <button class="btn btn-sm btn-outline" onclick="exportTable('tsv')">Export TSV</button>
-                <button class="btn btn-sm btn-outline" onclick="exportTable('json')">Export JSON</button>
-                <button class="btn btn-sm btn-primary" onclick="exportPdfReport()">Download Full PDF Report</button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="exportTable('csv')">Export CSV</button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="exportTable('tsv')">Export TSV</button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="exportTable('json')">Export JSON</button>
               </div>
             </div>
             <div class="table-wrap">
@@ -385,98 +637,16 @@
 
           <div class="card mt-md">
             <div class="card-header">
-              <h3>Quick Preview: 6-Panel Master Figure (Publication Quality)</h3>
+              <h3>Quick Preview: 6-Panel Master Composite (Publication Quality)</h3>
               <div class="export-inline">
-                <button class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','png',300)">PNG (Publication Quality)</button>
-                <button class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','pdf',300)">Vector PDF</button>
-                <button class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','tiff',300)">TIFF (Publication Quality)</button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','png',300)">PNG (Publication Quality)</button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','pdf',300)">Vector PDF</button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="exportChart('composite_summary','tiff',300)">TIFF (Publication Quality)</button>
               </div>
             </div>
             <div class="preview-box">
-              <img id="masterCompositePreview" alt="Composite Summary Preview" />
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 2: VARIANTS & GENE SUMMARY -->
-        <div class="tab-pane" id="tabVariants">
-          <div class="card">
-            <div class="card-header">
-              <h3>Prioritized Variants (SNVs/Indels &amp; Stage 7 SVs/CNVs)</h3>
-              <div class="filter-bar">
-                <input type="text" id="variantSearch" placeholder="Filter gene, tier, biomarker, CCF, CHIP..." />
-                <select id="originFilter">
-                  <option value="ALL">All Origins</option>
-                  <option value="Germline">Germline</option>
-                  <option value="Somatic">Somatic</option>
-                  <option value="SV/CNV">SV/CNV</option>
-                </select>
-                <select id="acmgFilter">
-                  <option value="ALL">All Classes / Tiers</option>
-                  <option value="Pathogenic">Class 5 (Pathogenic)</option>
-                  <option value="Likely Pathogenic">Class 4 (Likely Pathogenic)</option>
-                  <option value="VUS">Class 3 (VUS)</option>
-                  <option value="Tier IA">Somatic Tier IA</option>
-                  <option value="Tier IB">Somatic Tier IB</option>
-                  <option value="Tier IIC">Somatic Tier IIC</option>
-                  <option value="Tier IID">Somatic Tier IID</option>
-                  <option value="Tier III">Somatic Tier III</option>
-                </select>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table id="variantsTable">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Gene</th>
-                    <th>Origin</th>
-                    <th>Variant</th>
-                    <th>Consequence / MANE</th>
-                    <th>Segregation / CCF &amp; LOH</th>
-                    <th>GT / DP / AB</th>
-                    <th>AF_popmax</th>
-                    <th>In Silico &amp; v4.1 LOEUF</th>
-                    <th>ACMG Class &amp; Posterior</th>
-                    <th>Tier I–IV / Unified ID</th>
-                    <th>Lab / RNA QC</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="card mt-md hidden" id="variantDetailDrawer">
-            <div class="card-header">
-              <h3 id="detailTitle">Variant Stage-by-Stage Evidence</h3>
-              <button class="btn btn-sm btn-ghost-dark" onclick="document.getElementById('variantDetailDrawer').classList.add('hidden')">Close</button>
-            </div>
-            <div id="detailBody" class="detail-grid"></div>
-          </div>
-
-          <div class="card mt-md">
-            <div class="card-header">
-              <h3>Gene-Level Prioritization Summary</h3>
-            </div>
-            <div class="table-wrap">
-              <table id="geneSummaryTable">
-                <thead>
-                  <tr>
-                    <th>Gene</th>
-                    <th>Origin(s)</th>
-                    <th>Target Match</th>
-                    <th>Variants</th>
-                    <th>Best ACMG / Tier ID</th>
-                    <th>Max Pts</th>
-                    <th>Max Priority</th>
-                    <th>LOEUF</th>
-                    <th>Inheritance / Clonality</th>
-                    <th>RNA PS3</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
+              <img id="masterCompositePreview" class="hidden" alt="Composite Summary Preview" />
+              <canvas id="masterCompositeCanvas" class="hidden"></canvas>
             </div>
           </div>
         </div>
@@ -486,7 +656,7 @@
           <div class="visuals-grid">
             <div class="card">
               <div class="card-header">
-                <h3>Most Insightful Graphical Visualizations (Select to Preview &amp; Export)</h3>
+                <h3>8 Analytical Visualizations</h3>
               </div>
               <div id="vizCatalogList" class="viz-catalog"></div>
             </div>
@@ -494,7 +664,7 @@
               <div class="card-header">
                 <div>
                   <h3 id="activeVizTitle">Chart Preview</h3>
-                  <small id="activeVizInsight"></small>
+                  <small id="activeVizInsight" style="color:var(--muted);"></small>
                 </div>
                 <div class="export-controls">
                   <select id="exportDpi">
@@ -502,13 +672,14 @@
                     <option value="600">Ultra-High Publication Quality</option>
                     <option value="150">Screen / Draft Preview</option>
                   </select>
-                  <button class="btn btn-sm btn-primary" id="btnExportPng">PNG</button>
-                  <button class="btn btn-sm btn-secondary" id="btnExportPdf">PDF</button>
-                  <button class="btn btn-sm btn-accent" id="btnExportTiff">TIFF</button>
+                  <button type="button" class="btn btn-sm btn-primary" id="btnExportPng">PNG</button>
+                  <button type="button" class="btn btn-sm btn-secondary" id="btnExportPdf">PDF</button>
+                  <button type="button" class="btn btn-sm btn-accent" id="btnExportTiff">TIFF</button>
                 </div>
               </div>
               <div class="preview-box">
-                <img id="activeVizImg" alt="Selected Visualization Preview" />
+                <img id="activeVizImg" class="hidden" alt="Selected Visualization Preview" />
+                <canvas id="activeVizCanvas" class="hidden"></canvas>
               </div>
             </div>
           </div>
@@ -569,7 +740,7 @@
                 <h3>4-Assay Benchmark Calibration &amp; ClinGen SVI Standards</h3>
                 <p class="benchmark-lead">Biological, statistical, and technical calibration standards across Germline WES, Germline WGS, Somatic WES, and Somatic WGS.</p>
               </div>
-              <button type="button" class="btn btn-sm btn-outline hidden" id="btnCloseBenchmarks">Back to Workbench</button>
+              <button type="button" class="btn btn-sm btn-outline hidden" id="btnCloseBenchmarks">Back to Variants</button>
             </div>
 
             <div class="benchmark-stack">
@@ -817,11 +988,11 @@
                 </ul>
               </div>
               <div class="guide-box">
-                <h4>Statistical &amp; Biological Judgment Standards (Stages 7–8)</h4>
+                <h4>Domain 3 &amp; 4 Standards + Phase 3 Wet-Lab Routing</h4>
                 <ul>
-                  <li><strong>Out-of-Scope Separation</strong>: Out-of-context calls (e.g., somatic variants under Germline scope, or matched-normal germline polymorphisms under Somatic scope) are subtracted prior to Stage 1 so funnel attrition denominators remain unbiased.</li>
-                  <li><strong>Stage 7 SV/CNV &amp; Visual QC</strong>: AnnotSV Class 4–5 SVs (≥50 bp, gnomAD-SV AF &lt; 0.01) surface in KPI totals &amp; candidate tables; homology/pseudogene clusters (&gt;3 SNVs/10 bp) and read-end bias (&lt;5 bp) trigger visual rejection or Sanger orthogonal flags.</li>
-                  <li><strong>Stage 8 Functional Rescue (DROP)</strong>: OUTRIDER |Z| &gt; 2.0 or FRASER |ΔΨ| ≥ 0.20 (FDR &lt; 0.05) statistically supports PS3/PVS1_RNA upgrade; unsolved constrained <em>de novo</em> VUS calls flag for GeneMatcher.</li>
+                  <li><strong>Pathogen AMR (Domain 3)</strong>: CARD ARO / ResFinder / WHO Catalogue v2 resistance determinants plus intra-host heteroresistance (<code>VAF &lt; 50%</code>) routed to Phenotypic DST &amp; isolation.</li>
+                  <li><strong>Cohort Discovery (Domain 4)</strong>: Rare-variant <code>SKAT-O</code> / Firth burden enrichment, Polygenic Risk Score (PRS) percentile calibration, and PCA stratification (<code>PC1–PC4</code>, <code>λ_GC</code>).</li>
+                  <li><strong>Orthogonal Validation</strong>: Germline SNV/Indel → Sanger Sequencing; Low-VAF Somatic (<code>&lt;10%</code>) → ddPCR; Splice VUS (<code>SpliceAI ≥ 0.20</code>) → Targeted RNA-seq / RT-PCR.</li>
                 </ul>
               </div>
             </div>
@@ -831,6 +1002,9 @@
     </section>
   </main>
 
+  <div class="toast hidden" id="toastMsg" role="status" aria-live="polite"></div>
+
+  <script src="demos.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
