@@ -145,9 +145,9 @@
       },
       "germline_assessment": {
         "class": "Pathogenic",
-        "total_points": 14,
+        "total_points": 15,
         "pathogenic_points": 15,
-        "benign_points": -1,
+        "benign_points": 0,
         "conflicting_evidence": false,
         "ba1_met": false,
         "is_acmg_sf_v33": false,
@@ -175,14 +175,6 @@
             "status": "met",
             "direction": "pathogenic",
             "source": "Confirmed maternity & paternity de novo"
-          },
-          {
-            "code": "BP4",
-            "strength": "Supporting",
-            "points": -1,
-            "status": "benign_met",
-            "direction": "benign",
-            "source": "SpliceAI 0.02"
           },
           {
             "code": "PP4",
@@ -304,9 +296,9 @@
       },
       "germline_assessment": {
         "class": "Likely Pathogenic",
-        "total_points": 8,
+        "total_points": 9,
         "pathogenic_points": 9,
-        "benign_points": -1,
+        "benign_points": 0,
         "conflicting_evidence": false,
         "ba1_met": false,
         "is_acmg_sf_v33": true,
@@ -326,14 +318,6 @@
             "status": "met",
             "direction": "pathogenic",
             "source": "Null variant in LOF-constrained gene"
-          },
-          {
-            "code": "BP4",
-            "strength": "Supporting",
-            "points": -1,
-            "status": "benign_met",
-            "direction": "benign",
-            "source": "SpliceAI 0.0"
           },
           {
             "code": "PM2",

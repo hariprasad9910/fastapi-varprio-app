@@ -309,9 +309,9 @@ def score_germline(inp: dict[str, Any], overrides: Optional[dict[str, Any]] = No
                 "direction": "pathogenic", "reason": reason,
             })
 
-    # BP4 benign branch
+    # BP4 benign branch (do not deduct SpliceAI BP4 on canonical LOF/nonsense variants with PVS1)
     raw_bp4 = min(0, pred_pts, splice_pts)
-    if raw_bp4 < 0 and raw_pp3 == 0:
+    if raw_bp4 < 0 and raw_pp3 == 0 and not pvs1_applied:
         bp4_pts = raw_bp4
         strength_lbl = {-8: "Very Strong", -4: "Strong", -3: "Moderate+", -2: "Moderate", -1: "Supporting"}[bp4_pts]
         criteria.append({

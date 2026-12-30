@@ -283,7 +283,7 @@ export function scoreGermline(inp: Record<string, any>): GermlineAssessment {
   }
 
   const rawBp4 = Math.min(0, predPts, splicePts);
-  if (rawBp4 < 0 && rawPp3 === 0) {
+  if (rawBp4 < 0 && rawPp3 === 0 && !pvs1Applied) {
     const lbl = ({ [-8]: "Very Strong", [-4]: "Strong", [-3]: "Moderate+", [-2]: "Moderate", [-1]: "Supporting" } as const)[
       rawBp4 as -8 | -4 | -3 | -2 | -1
     ];
