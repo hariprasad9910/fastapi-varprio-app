@@ -1,0 +1,673 @@
+{
+  "case_id": "VP-2026-MTB-009",
+  "title": "M. tuberculosis MDR-TB Isolate (H37Rv)",
+  "domain": "pathogen",
+  "genome_build": "H37Rv",
+  "mode": "illumina_wgs",
+  "status": "ready_for_interpretation",
+  "report_version": "v1.0",
+  "report_state": "draft",
+  "sample_metadata": {
+    "sample_id": "MTB_ISO_2026_09",
+    "accession_id": "ACC-2026-P009",
+    "specimen_source": "Sputum Culture Isolate (MGIT)",
+    "collection_date": "2026-12-20",
+    "receipt_date": "2026-12-21",
+    "report_date": "2026-12-30",
+    "assay_name": "Microbial WGS (Illumina MiSeq 2\u00d7300 bp)",
+    "lab_qc_status": "PASS",
+    "median_exon_coverage": 104.0,
+    "pct_bases_ge_20x": 99.6,
+    "total_raw_variants": 4180,
+    "sequencing_platform": "Illumina MiSeq (ONT R10.4.1 compatible)",
+    "disease_ontology": {
+      "system": "SNOMEDCT",
+      "code": "154283005",
+      "label": "Pulmonary tuberculosis (MDR-TB)"
+    }
+  },
+  "biomarkers": {
+    "pathogen_qc": {
+      "species": "Mycobacterium tuberculosis H37Rv",
+      "lineage": "Lineage 2.2.1 (Beijing / RD105)",
+      "resistance_summary": "MDR-TB (RIF + INH) + Emerging FQ Minor Subclone (12%)",
+      "nextclade_score": 5.0,
+      "nextclade_status": "good",
+      "penalties": {
+        "missing_data": 10,
+        "mixed_sites": 0,
+        "private_mutations": 20,
+        "mutation_clusters": 0,
+        "frameshifts": 0,
+        "stop_codons": 0
+      },
+      "minor_variant_count": 1
+    }
+  },
+  "variants": [
+    {
+      "variant_id": "NC_000962.3-761155-C-T",
+      "variant_class": "AMR",
+      "identity": {
+        "chrom": "NC_000962.3",
+        "pos": 761155,
+        "ref": "C",
+        "alt": "T",
+        "gene": "RPOB",
+        "mane_select_transcript": "Rv0667",
+        "hgvs_c": "c.1349C>T",
+        "hgvs_p": "p.Ser450Leu",
+        "rsid": null,
+        "consequence": "missense_variant",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 990,
+        "dp": 112,
+        "alt_reads": 108,
+        "vaf": 0.964,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": null,
+        "gnomad_v4_non_ukb_af": null,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": null,
+        "loeuf_source": "gnomAD_v2.1.1_sex_chrom",
+        "loeuf_decile": null,
+        "pli": null,
+        "missense_z": null
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": null,
+      "pathogen_assessment": {
+        "card_bin": "Perfect",
+        "amrfinder_method": "ALLELE",
+        "drug_class": "Rifampicin",
+        "vfdb_class": null,
+        "identity_pct": 100.0,
+        "coverage_pct": 100.0,
+        "is_minor_variant": false,
+        "minor_variant_pass": true,
+        "platform_caution": null
+      },
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": true,
+        "method": "Phenotypic AST / DST (EUCAST/CLSI)",
+        "rationale": "WGS AMR calls require phenotypic broth microdilution / disk diffusion confirmation (EA \u226590%, CA \u226590%, <3% VME/ME).",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "causal",
+        "review_state": "needs_review",
+        "curator_notes": "High-confidence WHO Group 1 RRDR resistance determinant.",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "NC_000962.3-2155168-C-G",
+      "variant_class": "AMR",
+      "identity": {
+        "chrom": "NC_000962.3",
+        "pos": 2155168,
+        "ref": "C",
+        "alt": "G",
+        "gene": "KATG",
+        "mane_select_transcript": "Rv1908c",
+        "hgvs_c": "c.944G>C",
+        "hgvs_p": "p.Ser315Thr",
+        "rsid": null,
+        "consequence": "missense_variant",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 990,
+        "dp": 105,
+        "alt_reads": 103,
+        "vaf": 0.981,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": null,
+        "gnomad_v4_non_ukb_af": null,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": null,
+        "loeuf_source": "gnomAD_v2.1.1_sex_chrom",
+        "loeuf_decile": null,
+        "pli": null,
+        "missense_z": null
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": null,
+      "pathogen_assessment": {
+        "card_bin": "Perfect",
+        "amrfinder_method": "ALLELE",
+        "drug_class": "Isoniazid",
+        "vfdb_class": null,
+        "identity_pct": 100.0,
+        "coverage_pct": 100.0,
+        "is_minor_variant": false,
+        "minor_variant_pass": true,
+        "platform_caution": null
+      },
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": true,
+        "method": "Phenotypic AST / DST (EUCAST/CLSI)",
+        "rationale": "WGS AMR calls require phenotypic broth microdilution / disk diffusion confirmation (EA \u226590%, CA \u226590%, <3% VME/ME).",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "causal",
+        "review_state": "needs_review",
+        "curator_notes": "Establishes MDR-TB profile with rpoB p.Ser450Leu.",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "NC_000962.3-7582-A-G",
+      "variant_class": "AMR",
+      "identity": {
+        "chrom": "NC_000962.3",
+        "pos": 7582,
+        "ref": "A",
+        "alt": "G",
+        "gene": "GYRA",
+        "mane_select_transcript": "Rv0006",
+        "hgvs_c": "c.281A>G",
+        "hgvs_p": "p.Asp94Gly",
+        "rsid": null,
+        "consequence": "missense_variant",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 210,
+        "dp": 98,
+        "alt_reads": 12,
+        "vaf": 0.122,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": null,
+        "gnomad_v4_non_ukb_af": null,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": null,
+        "loeuf_source": "gnomAD_v2.1.1_sex_chrom",
+        "loeuf_decile": null,
+        "pli": null,
+        "missense_z": null
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": null,
+      "pathogen_assessment": {
+        "card_bin": "Strict",
+        "amrfinder_method": "EXACT",
+        "drug_class": "Fluoroquinolones",
+        "vfdb_class": null,
+        "identity_pct": 98.4,
+        "coverage_pct": 100.0,
+        "is_minor_variant": true,
+        "minor_variant_pass": false,
+        "platform_caution": null
+      },
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": true,
+        "method": "Phenotypic AST / DST (EUCAST/CLSI)",
+        "rationale": "WGS AMR calls require phenotypic broth microdilution / disk diffusion confirmation (EA \u226590%, CA \u226590%, <3% VME/ME).",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "causal",
+        "review_state": "needs_review",
+        "curator_notes": "Intra-host minor iSNV (12.2% VAF) \u2014 Pre-XDR heteroresistance warning.",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "NC_000962.3-4247429-A-G",
+      "variant_class": "AMR",
+      "identity": {
+        "chrom": "NC_000962.3",
+        "pos": 4247429,
+        "ref": "A",
+        "alt": "G",
+        "gene": "EMBB",
+        "mane_select_transcript": "Rv3795",
+        "hgvs_c": "c.916A>G",
+        "hgvs_p": "p.Met306Val",
+        "rsid": null,
+        "consequence": "missense_variant",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 840,
+        "dp": 92,
+        "alt_reads": 86,
+        "vaf": 0.935,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": null,
+        "gnomad_v4_non_ukb_af": null,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": null,
+        "loeuf_source": "gnomAD_v2.1.1_sex_chrom",
+        "loeuf_decile": null,
+        "pli": null,
+        "missense_z": null
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": null,
+      "pathogen_assessment": {
+        "card_bin": "Strict",
+        "amrfinder_method": "EXACT",
+        "drug_class": "Ethambutol",
+        "vfdb_class": null,
+        "identity_pct": 96.5,
+        "coverage_pct": 99.2,
+        "is_minor_variant": false,
+        "minor_variant_pass": true,
+        "platform_caution": null
+      },
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": true,
+        "method": "Phenotypic AST / DST (EUCAST/CLSI)",
+        "rationale": "WGS AMR calls require phenotypic broth microdilution / disk diffusion confirmation (EA \u226590%, CA \u226590%, <3% VME/ME).",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "causal",
+        "review_state": "needs_review",
+        "curator_notes": "",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "NC_000962.3-1673425-C-T",
+      "variant_class": "AMR",
+      "identity": {
+        "chrom": "NC_000962.3",
+        "pos": 1673425,
+        "ref": "C",
+        "alt": "T",
+        "gene": "FABG1",
+        "mane_select_transcript": "Rv1483",
+        "hgvs_c": "c.-15C>T",
+        "hgvs_p": "promoter",
+        "rsid": null,
+        "consequence": "upstream_gene_variant",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 890,
+        "dp": 101,
+        "alt_reads": 96,
+        "vaf": 0.95,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": null,
+        "gnomad_v4_non_ukb_af": null,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": null,
+        "loeuf_source": "gnomAD_v2.1.1_sex_chrom",
+        "loeuf_decile": null,
+        "pli": null,
+        "missense_z": null
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": null,
+      "pathogen_assessment": {
+        "card_bin": "Strict",
+        "amrfinder_method": "EXACT",
+        "drug_class": "Isoniazid / Ethionamide",
+        "vfdb_class": null,
+        "identity_pct": 97.2,
+        "coverage_pct": 95.0,
+        "is_minor_variant": false,
+        "minor_variant_pass": true,
+        "platform_caution": null
+      },
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": true,
+        "method": "Phenotypic AST / DST (EUCAST/CLSI)",
+        "rationale": "WGS AMR calls require phenotypic broth microdilution / disk diffusion confirmation (EA \u226590%, CA \u226590%, <3% VME/ME).",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "causal",
+        "review_state": "needs_review",
+        "curator_notes": "",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "NC_000962.3-1834177-G-A",
+      "variant_class": "AMR",
+      "identity": {
+        "chrom": "NC_000962.3",
+        "pos": 1834177,
+        "ref": "G",
+        "alt": "A",
+        "gene": "ESXA",
+        "mane_select_transcript": "RD105",
+        "hgvs_c": "Beijing_2.2.1",
+        "hgvs_p": "ESAT-6",
+        "rsid": null,
+        "consequence": "virulence_marker",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 990,
+        "dp": 118,
+        "alt_reads": 117,
+        "vaf": 0.992,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": null,
+        "gnomad_v4_non_ukb_af": null,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": null,
+        "loeuf_source": "gnomAD_v2.1.1_sex_chrom",
+        "loeuf_decile": null,
+        "pli": null,
+        "missense_z": null
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": null,
+      "pathogen_assessment": {
+        "card_bin": "Loose",
+        "amrfinder_method": "EXACT",
+        "drug_class": "Virulence / Lineage",
+        "vfdb_class": "Offensive",
+        "identity_pct": 94.0,
+        "coverage_pct": 100.0,
+        "is_minor_variant": false,
+        "minor_variant_pass": true,
+        "platform_caution": null
+      },
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": true,
+        "method": "Phenotypic AST / DST (EUCAST/CLSI)",
+        "rationale": "WGS AMR calls require phenotypic broth microdilution / disk diffusion confirmation (EA \u226590%, CA \u226590%, <3% VME/ME).",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "vus_to_report",
+        "review_state": "needs_review",
+        "curator_notes": "",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    }
+  ],
+  "audit_log": [
+    {
+      "event_id": "evt_p01",
+      "timestamp": "2026-12-30T03:52:00Z",
+      "user": "system",
+      "entity_type": "case",
+      "entity_id": "VP-2026-MTB-009",
+      "event_name": "ANALYSIS_COMPLETED",
+      "description": "Nextclade v3 quadratic QC=5.0 (good). Identified MDR-TB + emerging gyrA 12.2% minor iSNV."
+    }
+  ],
+  "report_history": []
+}

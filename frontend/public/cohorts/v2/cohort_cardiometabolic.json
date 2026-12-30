@@ -1,0 +1,751 @@
+{
+  "case_id": "VP-2026-CMD-1250",
+  "title": "Cardiometabolic Cohort (n = 1,250 \u00b7 ExWAS & PRS)",
+  "domain": "cohort",
+  "genome_build": "GRCh38",
+  "mode": "cohort_exwas",
+  "status": "ready_for_interpretation",
+  "report_version": "v1.0",
+  "report_state": "draft",
+  "sample_metadata": {
+    "sample_id": "COHORT_CMD_1250",
+    "accession_id": "ACC-2026-C1250",
+    "specimen_source": "Pooled Population Exome + Array (n=1,250)",
+    "collection_date": "2026-12-10",
+    "receipt_date": "2026-12-12",
+    "report_date": "2026-12-30",
+    "assay_name": "ExWAS Burden (SKAT-O) + GWAS-SSF v1.1.0 + pgsc_calc",
+    "lab_qc_status": "PASS",
+    "median_exon_coverage": 52.0,
+    "pct_bases_ge_20x": 97.4,
+    "total_raw_variants": 186420,
+    "cohort_size": 1250,
+    "sequencing_platform": "WES + Harmonized GRCh38 GWAS-SSF v1.1.0",
+    "disease_ontology": {
+      "system": "SNOMEDCT",
+      "code": "55822004",
+      "label": "Hyperlipidemia / Premature CAD"
+    }
+  },
+  "biomarkers": {
+    "cohort_qc": {
+      "sample_size": 1250,
+      "cases": 610,
+      "controls": 640,
+      "lambda_gc": 1.03,
+      "lambda_gc_status": "PASS",
+      "top_skato_gene": "LDLR",
+      "top_skato_p": 2.4e-08,
+      "prs_id": "PGS000018",
+      "prs_trait": "LDL Cholesterol (LDL-C)",
+      "prs_z_norm2": 2.14,
+      "prs_percentile": 96.0,
+      "gwas_ssf_version": "v1.1.0",
+      "gwas_ssf_valid": true
+    }
+  },
+  "variants": [
+    {
+      "variant_id": "chr19-11089432-BURDEN-pLoF",
+      "variant_class": "BURDEN",
+      "identity": {
+        "chrom": "chr19",
+        "pos": 11089432,
+        "ref": "BURDEN",
+        "alt": "pLoF",
+        "gene": "LDLR",
+        "mane_select_transcript": "NM_000527.5",
+        "hgvs_c": "19 pLoF alleles",
+        "hgvs_p": "SKAT-O p=2.4e-8, OR=4.6",
+        "rsid": null,
+        "consequence": "rare_lof_burden_mask",
+        "is_acmg_sf_v33": true,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": null,
+        "dp": 54,
+        "alt_reads": null,
+        "vaf": 0.027,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": 0.00018,
+        "gnomad_v4_non_ukb_af": 0.00018,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": 0.24,
+        "loeuf_source": "gnomAD_v4.1_autosome",
+        "loeuf_decile": 1,
+        "pli": 0.98,
+        "missense_z": 2.81
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": null,
+        "exomiser_score": 0.99
+      },
+      "germline_assessment": null,
+      "somatic_assessment": null,
+      "pathogen_assessment": null,
+      "cohort_assessment": {
+        "signal_type": "SKAT-O / Burden",
+        "p_value": 2.4e-08,
+        "odds_ratio": 4.6,
+        "cutoff": 2.5e-08,
+        "significant": true,
+        "tier": "Exome-Wide Sig"
+      },
+      "orthogonal_validation": {
+        "required": false,
+        "method": "External Cohort Replication",
+        "rationale": "Statistical population discovery requires independent ancestry-matched replication prior to clinical translation.",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "causal",
+        "review_state": "needs_review",
+        "curator_notes": "Exome-wide significant rare pLoF burden (multi-mask p < 2.5e-8); FH cascade screening.",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr1-109274968-PRS-PGS000018",
+      "variant_class": "PRS",
+      "identity": {
+        "chrom": "chr1",
+        "pos": 109274968,
+        "ref": "PRS",
+        "alt": "PGS000018",
+        "gene": "LDL-C PRS",
+        "mane_select_transcript": null,
+        "hgvs_c": "1.1M SNPs (pgsc_calc)",
+        "hgvs_p": "96th %ile (Z_norm2=+2.14)",
+        "rsid": null,
+        "consequence": "polygenic_risk_score",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": null,
+        "dp": 52,
+        "alt_reads": null,
+        "vaf": 0.96,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": null,
+        "gnomad_v4_non_ukb_af": null,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": null,
+        "loeuf_source": "gnomAD_v2.1.1_sex_chrom",
+        "loeuf_decile": null,
+        "pli": null,
+        "missense_z": null
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": null,
+        "exomiser_score": 0.95
+      },
+      "germline_assessment": null,
+      "somatic_assessment": null,
+      "pathogen_assessment": null,
+      "cohort_assessment": {
+        "signal_type": "PRS",
+        "prs_percentile": 96.0,
+        "prs_z_norm2": 2.14,
+        "tier": "High Risk (\u226595th %ile)"
+      },
+      "orthogonal_validation": {
+        "required": false,
+        "method": "External Cohort Replication",
+        "rationale": "Statistical population discovery requires independent ancestry-matched replication prior to clinical translation.",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "causal",
+        "review_state": "needs_review",
+        "curator_notes": "Top 4% ancestry-adjusted LDL-C polygenic risk tail (additive with monogenic LDLR).",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr1-109275684-T-G",
+      "variant_class": "GWAS",
+      "identity": {
+        "chrom": "chr1",
+        "pos": 109275684,
+        "ref": "T",
+        "alt": "G",
+        "gene": "SORT1",
+        "mane_select_transcript": null,
+        "hgvs_c": "GWAS-SSF v1.1.0",
+        "hgvs_p": "z=5.71, p=1.1e-8",
+        "rsid": "rs12740374",
+        "consequence": "regulatory_gwas_ssf",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": null,
+        "dp": 48,
+        "alt_reads": null,
+        "vaf": 0.21,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": null,
+        "gnomad_v4_non_ukb_af": null,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": null,
+        "loeuf_source": "gnomAD_v2.1.1_sex_chrom",
+        "loeuf_decile": null,
+        "pli": null,
+        "missense_z": null
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": null,
+      "pathogen_assessment": null,
+      "cohort_assessment": {
+        "signal_type": "GWAS-SSF v1.1.0",
+        "p_value": 1.1e-08,
+        "odds_ratio": 1.38,
+        "significant": true,
+        "tier": "Genome-Wide Sig (<5e-8)"
+      },
+      "orthogonal_validation": {
+        "required": false,
+        "method": "External Cohort Replication",
+        "rationale": "Statistical population discovery requires independent ancestry-matched replication prior to clinical translation.",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "causal",
+        "review_state": "needs_review",
+        "curator_notes": "Validated GWAS-SSF v1.1.0 locus using z_score fallback without coercing SE to 0.",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr6-160585045-BURDEN-Splice",
+      "variant_class": "BURDEN",
+      "identity": {
+        "chrom": "chr6",
+        "pos": 160585045,
+        "ref": "BURDEN",
+        "alt": "Splice",
+        "gene": "LPA",
+        "mane_select_transcript": null,
+        "hgvs_c": "11 alleles",
+        "hgvs_p": "SKAT-O p=8.2e-7, OR=2.9",
+        "rsid": null,
+        "consequence": "rare_splice_burden",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": null,
+        "dp": 49,
+        "alt_reads": null,
+        "vaf": 0.021,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": null,
+        "gnomad_v4_non_ukb_af": null,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": null,
+        "loeuf_source": "gnomAD_v2.1.1_sex_chrom",
+        "loeuf_decile": null,
+        "pli": null,
+        "missense_z": null
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": null,
+      "pathogen_assessment": null,
+      "cohort_assessment": {
+        "signal_type": "SKAT-O / Burden",
+        "p_value": 8.2e-07,
+        "odds_ratio": 2.9,
+        "cutoff": 2.5e-06,
+        "significant": true,
+        "tier": "Exome-Wide Sig"
+      },
+      "orthogonal_validation": {
+        "required": false,
+        "method": "External Cohort Replication",
+        "rationale": "Statistical population discovery requires independent ancestry-matched replication prior to clinical translation.",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "causal",
+        "review_state": "needs_review",
+        "curator_notes": "",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr2-21006281-BURDEN-Missense",
+      "variant_class": "BURDEN",
+      "identity": {
+        "chrom": "chr2",
+        "pos": 21006281,
+        "ref": "BURDEN",
+        "alt": "Missense",
+        "gene": "APOB",
+        "mane_select_transcript": "NM_000384.3",
+        "hgvs_c": "14 alleles",
+        "hgvs_p": "SKAT-O p=4.1e-6, OR=3.4",
+        "rsid": null,
+        "consequence": "damaging_missense_mask",
+        "is_acmg_sf_v33": true,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": null,
+        "dp": 51,
+        "alt_reads": null,
+        "vaf": 0.015,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": null,
+        "gnomad_v4_non_ukb_af": null,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": 0.42,
+        "loeuf_source": "gnomAD_v4.1_autosome",
+        "loeuf_decile": 3,
+        "pli": 0.05,
+        "missense_z": 0.95
+      },
+      "in_silico": {
+        "revel": {
+          "score": 0.84,
+          "calibrated_code": "PP3_Moderate",
+          "points": 2
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": null,
+      "pathogen_assessment": null,
+      "cohort_assessment": {
+        "signal_type": "SKAT-O / Burden",
+        "p_value": 4.1e-06,
+        "odds_ratio": 3.4,
+        "cutoff": 2.5e-06,
+        "significant": false,
+        "tier": "Suggestive"
+      },
+      "orthogonal_validation": {
+        "required": false,
+        "method": "External Cohort Replication",
+        "rationale": "Statistical population discovery requires independent ancestry-matched replication prior to clinical translation.",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "vus_to_report",
+        "review_state": "needs_review",
+        "curator_notes": "",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr11-116829940-BURDEN-ProtLoF",
+      "variant_class": "BURDEN",
+      "identity": {
+        "chrom": "chr11",
+        "pos": 116829940,
+        "ref": "BURDEN",
+        "alt": "ProtLoF",
+        "gene": "APOC3",
+        "mane_select_transcript": null,
+        "hgvs_c": "6 alleles",
+        "hgvs_p": "SKAT-O p=1.1e-5, OR=0.38",
+        "rsid": null,
+        "consequence": "protective_lof_burden",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": null,
+        "dp": 56,
+        "alt_reads": null,
+        "vaf": 0.011,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": null,
+        "gnomad_v4_non_ukb_af": null,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": null,
+        "loeuf_source": "gnomAD_v2.1.1_sex_chrom",
+        "loeuf_decile": null,
+        "pli": null,
+        "missense_z": null
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": null,
+      "pathogen_assessment": null,
+      "cohort_assessment": {
+        "signal_type": "SKAT-O / Burden",
+        "p_value": 1.1e-05,
+        "odds_ratio": 0.38,
+        "cutoff": 2.5e-08,
+        "significant": false,
+        "tier": "Suggestive"
+      },
+      "orthogonal_validation": {
+        "required": false,
+        "method": "External Cohort Replication",
+        "rationale": "Statistical population discovery requires independent ancestry-matched replication prior to clinical translation.",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "vus_to_report",
+        "review_state": "needs_review",
+        "curator_notes": "",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr1-55039974-BURDEN-ProtLoF",
+      "variant_class": "BURDEN",
+      "identity": {
+        "chrom": "chr1",
+        "pos": 55039974,
+        "ref": "BURDEN",
+        "alt": "ProtLoF",
+        "gene": "PCSK9",
+        "mane_select_transcript": "NM_174936.4",
+        "hgvs_c": "8 alleles",
+        "hgvs_p": "SKAT-O p=1.9e-5, OR=0.42",
+        "rsid": null,
+        "consequence": "protective_lof_burden",
+        "is_acmg_sf_v33": true,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": null,
+        "dp": 58,
+        "alt_reads": null,
+        "vaf": 0.009,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": null,
+        "gnomad_v4_non_ukb_af": null,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": 0.72,
+        "loeuf_source": "gnomAD_v4.1_autosome",
+        "loeuf_decile": 6,
+        "pli": 0.0,
+        "missense_z": 0.3
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": null,
+      "pathogen_assessment": null,
+      "cohort_assessment": {
+        "signal_type": "SKAT-O / Burden",
+        "p_value": 1.9e-05,
+        "odds_ratio": 0.42,
+        "cutoff": 2.5e-08,
+        "significant": false,
+        "tier": "Suggestive"
+      },
+      "orthogonal_validation": {
+        "required": false,
+        "method": "External Cohort Replication",
+        "rationale": "Statistical population discovery requires independent ancestry-matched replication prior to clinical translation.",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "vus_to_report",
+        "review_state": "needs_review",
+        "curator_notes": "",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    }
+  ],
+  "audit_log": [
+    {
+      "event_id": "evt_c01",
+      "timestamp": "2026-12-30T03:54:00Z",
+      "user": "system",
+      "entity_type": "case",
+      "entity_id": "VP-2026-CMD-1250",
+      "event_name": "ANALYSIS_COMPLETED",
+      "description": "Validated GWAS-SSF v1.1.0, PCA \u03bb_GC=1.03, SKAT-O LDLR p=2.4e-8, PGS000018 96th %ile."
+    }
+  ],
+  "report_history": []
+}

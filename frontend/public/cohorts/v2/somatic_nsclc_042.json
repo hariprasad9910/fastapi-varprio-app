@@ -1,0 +1,1170 @@
+{
+  "case_id": "CASE-NSCLC-042",
+  "title": "NSCLC Adenocarcinoma (Tumor-Only CGP)",
+  "domain": "somatic",
+  "genome_build": "GRCh38",
+  "mode": "tumor_only",
+  "status": "ready_for_interpretation",
+  "report_version": "v1.0",
+  "report_state": "draft",
+  "sample_metadata": {
+    "sample_id": "FFPE-LUAD-441",
+    "patient_name": "DEMO-ONC-042",
+    "dob": "1964-08-22",
+    "biological_sex": "female",
+    "ordering_provider": "Dr. S. Kulkarni (Thoracic Oncology)",
+    "specimen_source": "Lung FFPE Core Biopsy (Right Upper Lobe)",
+    "collection_date": "2026-12-14",
+    "receipt_date": "2026-12-16",
+    "report_date": "2026-12-30",
+    "accession_id": "ACC-2026-S042",
+    "disease_ontology": {
+      "system": "SNOMEDCT",
+      "code": "254637007",
+      "label": "Non-small cell lung cancer"
+    },
+    "hpo_terms": [],
+    "tumor_purity_pct": 60.0,
+    "assay_name": "Targeted CGP Panel (1.2 Mb coding)",
+    "panel_footprint_mb": 1.2,
+    "lab_qc_status": "PASS",
+    "median_exon_coverage": 542.0,
+    "pct_bases_ge_20x": 99.8,
+    "pct_bases_ge_100x": 99.2,
+    "total_raw_variants": 31450,
+    "sequencing_platform": "Illumina NextSeq 2000 (2\u00d7150 bp)",
+    "pertinent_negatives": [
+      "ALK fusion",
+      "ROS1 fusion",
+      "RET fusion",
+      "BRAF p.V600E",
+      "NTRK1/2/3"
+    ]
+  },
+  "biomarkers": {
+    "tmb": {
+      "score_mut_mb": 12.4,
+      "ci_95": [
+        9.8,
+        15.1
+      ],
+      "status": "TMB-HIGH",
+      "ci_overlaps_cutoff": true,
+      "cutoff": 10.0
+    },
+    "msi": {
+      "unstable_pct": 1.2,
+      "unstable_sites": 2,
+      "assessed_sites": 165,
+      "status": "MSS",
+      "cutoff_pct": 20.0
+    },
+    "hrd": {
+      "gis_score": 18,
+      "loh_pct": 6.4,
+      "status": "HRD-NEGATIVE",
+      "cutoff_gis": 42
+    }
+  },
+  "variants": [
+    {
+      "variant_id": "chr7-55191822-T-G",
+      "variant_class": "SNV",
+      "identity": {
+        "chrom": "chr7",
+        "pos": 55191822,
+        "ref": "T",
+        "alt": "G",
+        "gene": "EGFR",
+        "mane_select_transcript": "NM_005228.5",
+        "hgvs_c": "c.2573T>G",
+        "hgvs_p": "p.Leu858Arg",
+        "rsid": "rs121434568",
+        "consequence": "missense_variant",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "Oncogene",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 1250,
+        "dp": 540,
+        "alt_reads": 167,
+        "vaf": 0.309,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": 412.5,
+        "germq": 93,
+        "roq": 88,
+        "f1r2": [
+          182,
+          81
+        ],
+        "f2r1": [
+          191,
+          86
+        ],
+        "mbq": 34,
+        "mmq": 60,
+        "mpos": 38,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": 0.0,
+        "gnomad_v4_non_ukb_af": 0.0,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": 0.42,
+        "loeuf_source": "gnomAD_v4.1_autosome",
+        "loeuf_decile": 1,
+        "pli": 0.98,
+        "missense_z": 3.41
+      },
+      "in_silico": {
+        "revel": {
+          "score": 0.941,
+          "calibrated_code": "PP3_Strong",
+          "points": 4
+        },
+        "alphamissense": {
+          "score": 0.994,
+          "calibrated_code": "PP3_Strong",
+          "points": 4
+        },
+        "spliceai": {
+          "max_delta": 0.01,
+          "calibrated_code": "BP4_Supporting",
+          "points": -1
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": {
+        "gene_cancer_role": "Oncogene",
+        "horak_oncogenicity": {
+          "class": "Oncogenic",
+          "total_points": 10,
+          "criteria": [
+            {
+              "code": "OS2",
+              "strength": "Strong",
+              "points": 4,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "Well-established functional oncogenic assay"
+            },
+            {
+              "code": "OS3",
+              "strength": "Strong",
+              "points": 4,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "cancerhotspots (pos=180\u226550, AA=95\u226510)"
+            },
+            {
+              "code": "OM1",
+              "strength": "Excluded",
+              "points": 0,
+              "status": "excluded",
+              "direction": "pathogenic",
+              "reason": "Barred when OS1 or OS3 applies"
+            },
+            {
+              "code": "OP1",
+              "strength": "Supporting",
+              "points": 1,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "Single collapsed OP1 (REVEL 0.941, AM 0.994)"
+            },
+            {
+              "code": "OP4",
+              "strength": "Supporting",
+              "points": 1,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "Absent/ultra-rare in gnomAD v4.1 non-cancer"
+            }
+          ]
+        },
+        "amp_actionability": {
+          "tier": "Tier I-A",
+          "oncokb_level": "1",
+          "civic_level": "A",
+          "ckb_level": "FDA-approved",
+          "therapies": [
+            {
+              "drug": "Osimertinib",
+              "rxnorm": "1721560",
+              "response": "Sensitive",
+              "authority": "FDA/NCCN 1L"
+            },
+            {
+              "drug": "Erlotinib",
+              "rxnorm": "337817",
+              "response": "Sensitive",
+              "authority": "FDA/NCCN"
+            }
+          ]
+        },
+        "clonality": {
+          "local_cn": 2.0,
+          "multiplicity": 1.0,
+          "ccf": 1.03,
+          "clonality_label": "Clonal",
+          "loh_status": "Diploid_Het",
+          "ambiguous_multiplicity": false,
+          "ambiguous_warning": null
+        },
+        "chip_flag": {
+          "is_chip_gene": false,
+          "chip_status": null,
+          "warning": null
+        },
+        "suspected_germline_flag": false
+      },
+      "pathogen_assessment": null,
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": true,
+        "method": "Bidirectional Sanger Sequencing",
+        "rationale": "Indels, borderline SNVs (VAF \u2265 15%), low depth/QUAL, or repeat/pseudogene overlap require orthogonal Sanger confirmation.",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "tier1_actionable",
+        "review_state": "final",
+        "curator_notes": "Clonal L1 sensitizing EGFR driver; high-confidence 540x SNV.",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr12-25239828-C-T",
+      "variant_class": "SNV",
+      "identity": {
+        "chrom": "chr12",
+        "pos": 25239828,
+        "ref": "C",
+        "alt": "T",
+        "gene": "KRAS",
+        "mane_select_transcript": "NM_004985.5",
+        "hgvs_c": "c.34G>A",
+        "hgvs_p": "p.Gly12Ser",
+        "rsid": "rs121913529",
+        "consequence": "missense_variant",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "Oncogene",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 320,
+        "dp": 949,
+        "alt_reads": 28,
+        "vaf": 0.03,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": 39.0,
+        "germq": 93,
+        "roq": 74,
+        "f1r2": [
+          460,
+          14
+        ],
+        "f2r1": [
+          461,
+          14
+        ],
+        "mbq": 32,
+        "mmq": 60,
+        "mpos": 24,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": 0.0,
+        "gnomad_v4_non_ukb_af": 0.0,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": 0.31,
+        "loeuf_source": "gnomAD_v4.1_autosome",
+        "loeuf_decile": 2,
+        "pli": 0.96,
+        "missense_z": 3.12
+      },
+      "in_silico": {
+        "revel": {
+          "score": 0.91,
+          "calibrated_code": "PP3_Moderate",
+          "points": 2
+        },
+        "alphamissense": {
+          "score": 0.93,
+          "calibrated_code": "PP3_Moderate",
+          "points": 2
+        },
+        "spliceai": {
+          "max_delta": 0.0,
+          "calibrated_code": "BP4_Supporting",
+          "points": -1
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": {
+        "gene_cancer_role": "Oncogene",
+        "horak_oncogenicity": {
+          "class": "Likely Oncogenic",
+          "total_points": 6,
+          "criteria": [
+            {
+              "code": "OS3",
+              "strength": "Strong",
+              "points": 4,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "cancerhotspots (pos=240\u226550, AA=18\u226510)"
+            },
+            {
+              "code": "OM1",
+              "strength": "Excluded",
+              "points": 0,
+              "status": "excluded",
+              "direction": "pathogenic",
+              "reason": "Barred when OS1 or OS3 applies"
+            },
+            {
+              "code": "OP1",
+              "strength": "Supporting",
+              "points": 1,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "Single collapsed OP1 (REVEL 0.910, AM 0.930)"
+            },
+            {
+              "code": "OP4",
+              "strength": "Supporting",
+              "points": 1,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "Absent/ultra-rare in gnomAD v4.1 non-cancer"
+            }
+          ]
+        },
+        "amp_actionability": {
+          "tier": "Tier I-B",
+          "oncokb_level": "3B",
+          "civic_level": "B",
+          "ckb_level": null,
+          "therapies": [
+            {
+              "drug": "Sotorasib (G12C-only caveat)",
+              "rxnorm": "2559668",
+              "response": "Investigational",
+              "authority": "Trial"
+            }
+          ]
+        },
+        "clonality": {
+          "local_cn": 2.0,
+          "multiplicity": 1.0,
+          "ccf": 0.1,
+          "clonality_label": "Subclonal",
+          "loh_status": "Subclonal / Low-Purity",
+          "ambiguous_multiplicity": false,
+          "ambiguous_warning": null
+        },
+        "chip_flag": {
+          "is_chip_gene": false,
+          "chip_status": null,
+          "warning": null
+        },
+        "suspected_germline_flag": false
+      },
+      "pathogen_assessment": null,
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": true,
+        "method": "Droplet Digital PCR (ddPCR)",
+        "rationale": "Low-VAF somatic/ctDNA call (3.0% < 15%) lies below Sanger sensitivity; ddPCR detects down to <1% VAF.",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "tier1_actionable",
+        "review_state": "needs_review",
+        "curator_notes": "Low-VAF 3.0% somatic hotspot \u2014 route to ddPCR orthogonal confirmation.",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr2-25234373-C-T",
+      "variant_class": "SNV",
+      "identity": {
+        "chrom": "chr2",
+        "pos": 25234373,
+        "ref": "C",
+        "alt": "T",
+        "gene": "DNMT3A",
+        "mane_select_transcript": "NM_022552.5",
+        "hgvs_c": "c.2644C>T",
+        "hgvs_p": "p.Arg882His",
+        "rsid": "rs147001633",
+        "consequence": "missense_variant",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 410,
+        "dp": 1326,
+        "alt_reads": 53,
+        "vaf": 0.04,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": 71.1,
+        "germq": 93,
+        "roq": 81,
+        "f1r2": [
+          635,
+          27
+        ],
+        "f2r1": [
+          638,
+          26
+        ],
+        "mbq": 33,
+        "mmq": 60,
+        "mpos": 31,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": 0.00019,
+        "gnomad_v4_non_ukb_af": 0.00019,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": 0.14,
+        "loeuf_source": "gnomAD_v4.1_autosome",
+        "loeuf_decile": 1,
+        "pli": 1.0,
+        "missense_z": 4.21
+      },
+      "in_silico": {
+        "revel": {
+          "score": 0.892,
+          "calibrated_code": "PP3_Moderate",
+          "points": 2
+        },
+        "alphamissense": {
+          "score": 0.961,
+          "calibrated_code": "PP3_Moderate",
+          "points": 2
+        },
+        "spliceai": {
+          "max_delta": 0.0,
+          "calibrated_code": "BP4_Supporting",
+          "points": -1
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": {
+        "gene_cancer_role": "None",
+        "horak_oncogenicity": {
+          "class": "VUS",
+          "total_points": 5,
+          "criteria": [
+            {
+              "code": "OS3",
+              "strength": "Strong",
+              "points": 4,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "cancerhotspots (pos=85\u226550, AA=40\u226510)"
+            },
+            {
+              "code": "OP1",
+              "strength": "Supporting",
+              "points": 1,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "Single collapsed OP1 (REVEL 0.892, AM 0.961)"
+            }
+          ]
+        },
+        "amp_actionability": {
+          "tier": "Tier III",
+          "oncokb_level": null,
+          "civic_level": null,
+          "ckb_level": null,
+          "therapies": []
+        },
+        "clonality": {
+          "local_cn": 2.0,
+          "multiplicity": 1.0,
+          "ccf": 0.13,
+          "clonality_label": "Subclonal",
+          "loh_status": "Subclonal / Low-Purity",
+          "ambiguous_multiplicity": false,
+          "ambiguous_warning": null
+        },
+        "chip_flag": {
+          "is_chip_gene": true,
+          "chip_status": "CHIP_CANDIDATE",
+          "warning": "Canonical Tier 1 CHIP gene (DNMT3A) at 4.0% VAF \u2014 evaluate leukocyte origin before solid-tumor reporting."
+        },
+        "suspected_germline_flag": false
+      },
+      "pathogen_assessment": null,
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": true,
+        "method": "Droplet Digital PCR (ddPCR)",
+        "rationale": "Low-VAF somatic/ctDNA call (4.0% < 15%) lies below Sanger sensitivity; ddPCR detects down to <1% VAF.",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "vus_to_report",
+        "review_state": "needs_review",
+        "curator_notes": "Canonical Tier 1 CHIP gene at 4.0% VAF \u2014 confirm leukocyte origin.",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr17-7578413-C-T",
+      "variant_class": "SNV",
+      "identity": {
+        "chrom": "chr17",
+        "pos": 7578413,
+        "ref": "C",
+        "alt": "T",
+        "gene": "TP53",
+        "mane_select_transcript": "NM_000546.6",
+        "hgvs_c": "c.586C>T",
+        "hgvs_p": "p.Arg196*",
+        "rsid": "rs28934576",
+        "consequence": "stop_gained",
+        "is_acmg_sf_v33": true,
+        "gene_cancer_role": "TSG",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 980,
+        "dp": 240,
+        "alt_reads": 149,
+        "vaf": 0.621,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": 310.2,
+        "germq": 89,
+        "roq": 91,
+        "f1r2": [
+          45,
+          75
+        ],
+        "f2r1": [
+          46,
+          74
+        ],
+        "mbq": 34,
+        "mmq": 60,
+        "mpos": 29,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": 0.0,
+        "gnomad_v4_non_ukb_af": 0.0,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": 0.28,
+        "loeuf_source": "gnomAD_v4.1_autosome",
+        "loeuf_decile": 2,
+        "pli": 0.94,
+        "missense_z": 3.56
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": {
+        "gene_cancer_role": "TSG",
+        "horak_oncogenicity": {
+          "class": "Likely Oncogenic",
+          "total_points": 9,
+          "criteria": [
+            {
+              "code": "OVS1",
+              "strength": "Very Strong",
+              "points": 8,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "Null variant in bona fide TSG (TP53, CGC\u2229OncoKB)"
+            },
+            {
+              "code": "OP4",
+              "strength": "Supporting",
+              "points": 1,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "Absent/ultra-rare in gnomAD v4.1 non-cancer"
+            }
+          ]
+        },
+        "amp_actionability": {
+          "tier": "Tier II-D",
+          "oncokb_level": "4",
+          "civic_level": "D",
+          "ckb_level": null,
+          "therapies": []
+        },
+        "clonality": {
+          "local_cn": 2.0,
+          "multiplicity": 1.0,
+          "ccf": 1.5,
+          "clonality_label": "Clonal",
+          "loh_status": "CN-LOH (2:0) / Amp (2:1)",
+          "ambiguous_multiplicity": false,
+          "ambiguous_warning": null
+        },
+        "chip_flag": {
+          "is_chip_gene": true,
+          "chip_status": null,
+          "warning": null
+        },
+        "suspected_germline_flag": true
+      },
+      "pathogen_assessment": null,
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": true,
+        "method": "Bidirectional Sanger Sequencing",
+        "rationale": "Indels, borderline SNVs (VAF \u2265 15%), low depth/QUAL, or repeat/pseudogene overlap require orthogonal Sanger confirmation.",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "tier2_actionable",
+        "review_state": "needs_review",
+        "curator_notes": "Bona fide TSG nonsense variant receives OVS1 (+8) + CN-LOH (VAF 62.1% > \u03c1/2).",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr7-116412044-G-A",
+      "variant_class": "SNV",
+      "identity": {
+        "chrom": "chr7",
+        "pos": 116412044,
+        "ref": "G",
+        "alt": "A",
+        "gene": "MET",
+        "mane_select_transcript": "NM_000245.4",
+        "hgvs_c": "c.3028+1G>A",
+        "hgvs_p": "p.Exon14_skip",
+        "rsid": null,
+        "consequence": "splice_donor_variant",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "Oncogene",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 690,
+        "dp": 210,
+        "alt_reads": 59,
+        "vaf": 0.281,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": 148.0,
+        "germq": 88,
+        "roq": 86,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": 0.0,
+        "gnomad_v4_non_ukb_af": 0.0,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": 0.31,
+        "loeuf_source": "gnomAD_v4.1_autosome",
+        "loeuf_decile": 2,
+        "pli": 0.99,
+        "missense_z": 2.94
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": 0.94,
+          "calibrated_code": "PP3_Supporting",
+          "points": 1
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": {
+        "gene_cancer_role": "Oncogene",
+        "horak_oncogenicity": {
+          "class": "Likely Oncogenic",
+          "total_points": 6,
+          "criteria": [
+            {
+              "code": "OVS1",
+              "strength": "Excluded",
+              "points": 0,
+              "status": "excluded",
+              "direction": "pathogenic",
+              "reason": "OVS1 restricted to bona fide TSGs; MET role is Oncogene"
+            },
+            {
+              "code": "OS3",
+              "strength": "Strong",
+              "points": 4,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "cancerhotspots (pos=62\u226550, AA=14\u226510)"
+            },
+            {
+              "code": "OP1",
+              "strength": "Supporting",
+              "points": 1,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "Single collapsed OP1 (SpliceAI 0.94)"
+            },
+            {
+              "code": "OP4",
+              "strength": "Supporting",
+              "points": 1,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "Absent/ultra-rare in gnomAD v4.1 non-cancer"
+            }
+          ]
+        },
+        "amp_actionability": {
+          "tier": "Tier I-A",
+          "oncokb_level": "1",
+          "civic_level": "A",
+          "ckb_level": null,
+          "therapies": [
+            {
+              "drug": "Capmatinib / Tepotinib",
+              "rxnorm": "2370790",
+              "response": "Sensitive",
+              "authority": "FDA"
+            }
+          ]
+        },
+        "clonality": {
+          "local_cn": 2.0,
+          "multiplicity": 1.0,
+          "ccf": 0.94,
+          "clonality_label": "Clonal",
+          "loh_status": "Diploid_Het",
+          "ambiguous_multiplicity": false,
+          "ambiguous_warning": null
+        },
+        "chip_flag": {
+          "is_chip_gene": false,
+          "chip_status": null,
+          "warning": null
+        },
+        "suspected_germline_flag": false
+      },
+      "pathogen_assessment": null,
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": true,
+        "method": "Targeted RNA-seq / RT-PCR",
+        "rationale": "Splicing alert (SpliceAI=0.94 \u2265 0.20) or fusion requires transcript-level confirmation (DV200/RINe QC).",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "tier1_actionable",
+        "review_state": "needs_review",
+        "curator_notes": "Oncogene: OVS1 blocked; OS3+SpliceAI OP1 + FDA Tier I-A. Confirm skipping via RNA-seq.",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr3-178952085-A-G",
+      "variant_class": "SNV",
+      "identity": {
+        "chrom": "chr3",
+        "pos": 178952085,
+        "ref": "A",
+        "alt": "G",
+        "gene": "PIK3CA",
+        "mane_select_transcript": "NM_006218.4",
+        "hgvs_c": "c.3140A>G",
+        "hgvs_p": "p.His1047Arg",
+        "rsid": "rs121913279",
+        "consequence": "missense_variant",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "Oncogene",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 520,
+        "dp": 280,
+        "alt_reads": 46,
+        "vaf": 0.164,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": 78.4,
+        "germq": 84,
+        "roq": 82,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": 0.0,
+        "gnomad_v4_non_ukb_af": 0.0,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": 0.21,
+        "loeuf_source": "gnomAD_v4.1_autosome",
+        "loeuf_decile": 1,
+        "pli": 0.99,
+        "missense_z": 3.88
+      },
+      "in_silico": {
+        "revel": {
+          "score": 0.885,
+          "calibrated_code": "PP3_Moderate",
+          "points": 2
+        },
+        "alphamissense": {
+          "score": 0.94,
+          "calibrated_code": "PP3_Moderate",
+          "points": 2
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": {
+        "gene_cancer_role": "Oncogene",
+        "horak_oncogenicity": {
+          "class": "Likely Oncogenic",
+          "total_points": 6,
+          "criteria": [
+            {
+              "code": "OS3",
+              "strength": "Strong",
+              "points": 4,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "cancerhotspots (pos=310\u226550, AA=120\u226510)"
+            },
+            {
+              "code": "OP1",
+              "strength": "Supporting",
+              "points": 1,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "Single collapsed OP1 (REVEL 0.885, AM 0.940)"
+            },
+            {
+              "code": "OP4",
+              "strength": "Supporting",
+              "points": 1,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "Absent/ultra-rare in gnomAD v4.1 non-cancer"
+            }
+          ]
+        },
+        "amp_actionability": {
+          "tier": "Tier II-C",
+          "oncokb_level": "3B",
+          "civic_level": "C",
+          "ckb_level": null,
+          "therapies": [
+            {
+              "drug": "Alpelisib",
+              "rxnorm": "2167360",
+              "response": "Basket Trial",
+              "authority": "Off-label"
+            }
+          ]
+        },
+        "clonality": {
+          "local_cn": 2.0,
+          "multiplicity": 1.0,
+          "ccf": 0.55,
+          "clonality_label": "Intermediate",
+          "loh_status": "Subclonal / Low-Purity",
+          "ambiguous_multiplicity": false,
+          "ambiguous_warning": null
+        },
+        "chip_flag": {
+          "is_chip_gene": false,
+          "chip_status": null,
+          "warning": null
+        },
+        "suspected_germline_flag": false
+      },
+      "pathogen_assessment": null,
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": true,
+        "method": "Bidirectional Sanger Sequencing",
+        "rationale": "Indels, borderline SNVs (VAF \u2265 15%), low depth/QUAL, or repeat/pseudogene overlap require orthogonal Sanger confirmation.",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "tier2_actionable",
+        "review_state": "needs_review",
+        "curator_notes": "",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr17-39700064-CNV-AMP",
+      "variant_class": "CNV",
+      "identity": {
+        "chrom": "chr17",
+        "pos": 39700064,
+        "ref": "CNV",
+        "alt": "AMP",
+        "gene": "ERBB2",
+        "mane_select_transcript": null,
+        "hgvs_c": "amp(ex1-12)",
+        "hgvs_p": "Focal Gain",
+        "rsid": null,
+        "consequence": "gene_amplification",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "Oncogene",
+        "exon_count_cnv": 12,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": null,
+        "dp": 820,
+        "alt_reads": null,
+        "vaf": 0.5,
+        "zygosity": "het",
+        "gq": null,
+        "sb": null,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": 2.2
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": null,
+        "gnomad_v4_non_ukb_af": null,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": null,
+        "loeuf_source": "gnomAD_v2.1.1_sex_chrom",
+        "loeuf_decile": null,
+        "pli": null,
+        "missense_z": null
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": null,
+      "somatic_assessment": {
+        "gene_cancer_role": "Oncogene",
+        "horak_oncogenicity": {
+          "class": "VUS",
+          "total_points": 1,
+          "criteria": [
+            {
+              "code": "OP4",
+              "strength": "Supporting",
+              "points": 1,
+              "status": "met",
+              "direction": "pathogenic",
+              "source": "Absent/ultra-rare in gnomAD v4.1 non-cancer"
+            }
+          ]
+        },
+        "amp_actionability": {
+          "tier": "Tier II-C",
+          "oncokb_level": "3B",
+          "civic_level": "C",
+          "ckb_level": null,
+          "therapies": [
+            {
+              "drug": "Trastuzumab deruxtecan",
+              "rxnorm": "2267617",
+              "response": "Emerging",
+              "authority": "NCCN/FDA HER2+"
+            }
+          ]
+        },
+        "clonality": {
+          "local_cn": 2.0,
+          "multiplicity": 1.0,
+          "ccf": 1.5,
+          "clonality_label": "Clonal",
+          "loh_status": "CN-LOH (2:0) / Amp (2:1)",
+          "ambiguous_multiplicity": false,
+          "ambiguous_warning": null
+        },
+        "chip_flag": {
+          "is_chip_gene": false,
+          "chip_status": null,
+          "warning": null
+        },
+        "suspected_germline_flag": true
+      },
+      "pathogen_assessment": null,
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": true,
+        "method": "MLPA / qPCR",
+        "rationale": "Multi-exon or focal copy-number variant requires dosage validation (watch FFPE reference-gene bias).",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "tier2_actionable",
+        "review_state": "needs_review",
+        "curator_notes": "Fold change 2.2x \u2014 move Tumor Purity slider to watch diploid-adjusted CN recalculate.",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    }
+  ],
+  "audit_log": [
+    {
+      "event_id": "evt_s01",
+      "timestamp": "2026-12-30T03:50:00Z",
+      "user": "system",
+      "entity_type": "case",
+      "entity_id": "CASE-NSCLC-042",
+      "event_name": "ANALYSIS_COMPLETED",
+      "description": "Scored 7 prioritized somatic biomarkers from 31,450 raw panel calls (Horak 2022 + AMP Tiers I\u2013IV)."
+    }
+  ],
+  "report_history": []
+}

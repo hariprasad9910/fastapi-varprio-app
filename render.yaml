@@ -2,9 +2,19 @@ services:
   - type: web
     name: varprio-fastapi-backend
     runtime: docker
-    plan: free
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /api/health
+    plan: free
+    healthCheckPath: /api/v2/health
     envVars:
-      - key: PORT
-        value: "10000"
+      - key: ALLOWED_ORIGINS
+        value: "https://varprio.trisutrals.com,https://varprio.netlify.app,http://localhost:5173"
+      - key: MAX_CANDIDATES_PER_JOB
+        value: "5000"
+      - key: ENSEMBL_MAX_RPS
+        value: "12"
+      - key: MYVARIANT_BATCH_SIZE
+        value: "250"
+      - key: JOB_TTL_SECONDS
+        value: "7200"
+      - key: ONCOKB_API_TOKEN
+        sync: false

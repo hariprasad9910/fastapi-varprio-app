@@ -1,0 +1,348 @@
+{
+  "version": "2.0.0",
+  "description": "Shared clinical regression truth fixtures verified identically by backend pytest and frontend TypeScript tests.",
+  "alphamissense_calibration": [
+    { "id": "am_pp3_strong_994", "score": 0.994, "expected_code": "PP3_Strong", "expected_points": 4 },
+    { "id": "am_pp3_plus3_972",  "score": 0.972, "expected_code": "PP3_Moderate+", "expected_points": 3 },
+    { "id": "am_pp3_mod_920",    "score": 0.920, "expected_code": "PP3_Moderate", "expected_points": 2 },
+    { "id": "am_pp3_supp_800",   "score": 0.800, "expected_code": "PP3_Supporting", "expected_points": 1 },
+    { "id": "am_indet_650",      "score": 0.650, "expected_code": "Indeterminate", "expected_points": 0 },
+    { "id": "am_bp4_supp_160",   "score": 0.160, "expected_code": "BP4_Supporting", "expected_points": -1 },
+    { "id": "am_bp4_mod_090",    "score": 0.090, "expected_code": "BP4_Moderate", "expected_points": -2 },
+    { "id": "am_bp4_minus3_060", "score": 0.060, "expected_code": "BP4_Moderate+", "expected_points": -3 }
+  ],
+  "revel_calibration": [
+    { "id": "revel_pp3_strong", "score": 0.941, "expected_code": "PP3_Strong", "expected_points": 4 },
+    { "id": "revel_pp3_mod",    "score": 0.810, "expected_code": "PP3_Moderate", "expected_points": 2 },
+    { "id": "revel_pp3_supp",   "score": 0.680, "expected_code": "PP3_Supporting", "expected_points": 1 },
+    { "id": "revel_indet",      "score": 0.450, "expected_code": "Indeterminate", "expected_points": 0 },
+    { "id": "revel_bp4_supp",   "score": 0.250, "expected_code": "BP4_Supporting", "expected_points": -1 },
+    { "id": "revel_bp4_mod",    "score": 0.100, "expected_code": "BP4_Moderate", "expected_points": -2 },
+    { "id": "revel_bp4_strong", "score": 0.012, "expected_code": "BP4_Strong", "expected_points": -4 },
+    { "id": "revel_bp4_vstrong","score": 0.002, "expected_code": "BP4_VeryStrong", "expected_points": -8 }
+  ],
+  "spliceai_calibration": [
+    { "id": "spliceai_pp3_supp_25", "score": 0.25, "expected_code": "PP3_Supporting", "expected_points": 1 },
+    { "id": "spliceai_indet_15",    "score": 0.15, "expected_code": "Indeterminate", "expected_points": 0 },
+    { "id": "spliceai_bp4_supp_08", "score": 0.08, "expected_code": "BP4_Supporting", "expected_points": -1 }
+  ],
+  "germline_rules": [
+    {
+      "id": "spliceai_25_does_not_stack_on_pvs1",
+      "input": {
+        "gene": "SCN1A",
+        "is_lof": true,
+        "spliceai_max": 0.25,
+        "gnomad_v4_grpmax_faf95": 0.0,
+        "de_novo_confirmed": true,
+        "pp5_clinvar": true
+      },
+      "expected": {
+        "pvs1_applied": true,
+        "pp3_applied": false,
+        "pm2_points": 1,
+        "pp5_excluded": true,
+        "min_total_points": 13,
+        "classification": "Pathogenic"
+      }
+    },
+    {
+      "id": "pm1_plus_pp3_capped_at_4",
+      "input": {
+        "gene": "SCN1A",
+        "is_lof": false,
+        "pm1_met": true,
+        "revel": 0.945,
+        "gnomad_v4_grpmax_faf95": 0.0
+      },
+      "expected": {
+        "pm1_plus_pp3_points": 4,
+        "pm2_points": 1,
+        "total_points": 5,
+        "classification": "VUS"
+      }
+    },
+    {
+      "id": "pp1_plus_pp4_capped_at_5",
+      "input": {
+        "gene": "MYH7",
+        "is_lof": false,
+        "pp1_points": 4,
+        "pp4_points": 2,
+        "gnomad_v4_grpmax_faf95": 0.0
+      },
+      "expected": {
+        "pp1_plus_pp4_points": 5,
+        "total_points": 6,
+        "classification": "Likely Pathogenic"
+      }
+    },
+    {
+      "id": "pm2_cannot_push_likely_benign_to_vus",
+      "input": {
+        "gene": "SCN1A",
+        "is_lof": false,
+        "revel": 0.10,
+        "gnomad_v4_grpmax_faf95": 0.0,
+        "synonymous_bp7": false
+      },
+      "expected": {
+        "classification": "Likely Benign",
+        "total_points": -1
+      }
+    },
+    {
+      "id": "conflict_flag_triggered",
+      "input": {
+        "gene": "BRCA2",
+        "is_lof": false,
+        "revel": 0.94,
+        "bs1_met": true
+      },
+      "expected": {
+        "conflicting_evidence": true
+      }
+    },
+    {
+      "id": "chrx_uses_gnomad_v2_loeuf",
+      "input": {
+        "gene": "ARX",
+        "chrom": "chrX",
+        "loeuf_v4": null,
+        "loeuf_v2": 0.11
+      },
+      "expected": {
+        "loeuf_source": "gnomAD_v2.1.1_sex_chrom",
+        "constrained": true
+      }
+    }
+  ],
+  "somatic_rules": [
+    {
+      "id": "ovs1_strictly_tsg_not_oncogene_tp53",
+      "input": {
+        "gene": "TP53",
+        "is_lof": true,
+        "vaf": 0.62,
+        "gnomad_non_cancer_af": 0.0
+      },
+      "expected": {
+        "ovs1_applied": true,
+        "gene_role": "TSG"
+      }
+    },
+    {
+      "id": "ovs1_blocked_on_oncogene_egfr",
+      "input": {
+        "gene": "EGFR",
+        "is_lof": true,
+        "vaf": 0.34,
+        "gnomad_non_cancer_af": 0.0
+      },
+      "expected": {
+        "ovs1_applied": false,
+        "gene_role": "Oncogene"
+      }
+    },
+    {
+      "id": "dnmt3a_4pct_vaf_chip_candidate",
+      "input": {
+        "gene": "DNMT3A",
+        "is_lof": false,
+        "vaf": 0.04,
+        "gnomad_non_cancer_af": 0.0001
+      },
+      "expected": {
+        "is_chip_candidate": true
+      }
+    },
+    {
+      "id": "os3_excludes_om1_and_om4_and_single_op1",
+      "input": {
+        "gene": "EGFR",
+        "is_lof": false,
+        "hotspot_pos_samples": 120,
+        "hotspot_same_aa_samples": 45,
+        "os1_met": false,
+        "om1_domain": true,
+        "om4_missense_same_residue": true,
+        "revel": 0.94,
+        "alphamissense": 0.994,
+        "spliceai_max": 0.01,
+        "gnomad_non_cancer_af": 0.0,
+        "vaf": 0.31
+      },
+      "expected": {
+        "os3_applied": true,
+        "om3_applied": false,
+        "op3_applied": false,
+        "om1_excluded": true,
+        "om4_excluded": true,
+        "op1_count": 1
+      }
+    }
+  ],
+  "purity_and_ccf": [
+    {
+      "id": "cn_autosome_tp60_fc15",
+      "tumor_purity_pct": 60,
+      "fold_change": 1.5,
+      "is_male_sex_chrom": false,
+      "expected_cn": 3.67
+    },
+    {
+      "id": "ccf_diploid_clonal_tp60",
+      "vaf": 0.30,
+      "tumor_purity_pct": 60,
+      "ct": 2,
+      "cn_normal": 2,
+      "multiplicity": 1,
+      "expected_ccf": 1.0,
+      "expected_ambiguous_multiplicity": false
+    },
+    {
+      "id": "ambiguous_multiplicity_near_50pct",
+      "vaf": 0.25,
+      "tumor_purity_pct": 50,
+      "ct": 2,
+      "cn_normal": 2,
+      "multiplicity": 1,
+      "expected_ccf": 1.0,
+      "expected_ambiguous_multiplicity": true
+    }
+  ],
+  "wet_lab_rules": [
+    {
+      "id": "kras_3pct_somatic_routes_ddpcr",
+      "input": {
+        "domain": "somatic",
+        "variant_class": "SNV",
+        "filter": "PASS",
+        "dp": 949,
+        "vaf": 0.03,
+        "qual": 250,
+        "in_homopolymer": false,
+        "in_pseudogene": false,
+        "spliceai_max": 0.0
+      },
+      "expected_method": "Droplet Digital PCR (ddPCR)"
+    },
+    {
+      "id": "germline_high_conf_snv_no_confirmation",
+      "input": {
+        "domain": "germline",
+        "variant_class": "SNV",
+        "filter": "PASS",
+        "dp": 64,
+        "vaf": 0.48,
+        "qual": 990,
+        "in_homopolymer": false,
+        "in_pseudogene": false,
+        "spliceai_max": 0.01
+      },
+      "expected_method": "No Routine Confirmation Required"
+    },
+    {
+      "id": "germline_indel_routes_sanger",
+      "input": {
+        "domain": "germline",
+        "variant_class": "INDEL",
+        "filter": "PASS",
+        "dp": 52,
+        "vaf": 0.46,
+        "qual": 600,
+        "in_homopolymer": false,
+        "in_pseudogene": false,
+        "spliceai_max": 0.0
+      },
+      "expected_method": "Bidirectional Sanger Sequencing"
+    },
+    {
+      "id": "splice_vus_25_routes_rnaseq",
+      "input": {
+        "domain": "germline",
+        "variant_class": "SNV",
+        "filter": "PASS",
+        "dp": 44,
+        "vaf": 0.50,
+        "qual": 650,
+        "in_homopolymer": false,
+        "in_pseudogene": false,
+        "spliceai_max": 0.25
+      },
+      "expected_method": "Targeted RNA-seq / RT-PCR"
+    },
+    {
+      "id": "multi_exon_cnv_routes_mlpa",
+      "input": {
+        "domain": "germline",
+        "variant_class": "CNV",
+        "filter": "PASS",
+        "dp": 40,
+        "vaf": 0.5,
+        "exon_count_cnv": 3
+      },
+      "expected_method": "MLPA / qPCR"
+    },
+    {
+      "id": "large_sv_routes_ogm",
+      "input": {
+        "domain": "somatic",
+        "variant_class": "SV",
+        "filter": "PASS",
+        "dp": 40,
+        "vaf": 0.35,
+        "sv_size_bp": 450000
+      },
+      "expected_method": "Optical Genome Mapping / Long-Read"
+    },
+    {
+      "id": "pathogen_amr_routes_ast",
+      "input": {
+        "domain": "pathogen",
+        "variant_class": "AMR",
+        "filter": "PASS",
+        "dp": 112,
+        "vaf": 0.96
+      },
+      "expected_method": "Phenotypic AST / DST (EUCAST/CLSI)"
+    }
+  ],
+  "pathogen_nextclade_qc": [
+    {
+      "id": "good_qc",
+      "penalties": { "missing_data": 10, "mixed_sites": 0, "private_mutations": 20, "mutation_clusters": 0, "frameshifts": 0, "stop_codons": 0 },
+      "expected_score": 5.0,
+      "expected_status": "good"
+    },
+    {
+      "id": "mediocre_qc",
+      "penalties": { "missing_data": 60, "mixed_sites": 25, "private_mutations": 30, "mutation_clusters": 0, "frameshifts": 0, "stop_codons": 0 },
+      "expected_score": 51.25,
+      "expected_status": "mediocre"
+    },
+    {
+      "id": "bad_qc_single_severe_defect",
+      "penalties": { "missing_data": 0, "mixed_sites": 0, "private_mutations": 0, "mutation_clusters": 100, "frameshifts": 0, "stop_codons": 0 },
+      "expected_score": 100.0,
+      "expected_status": "bad"
+    }
+  ],
+  "cohort_gwas_ssf": {
+    "allele_swap_test": {
+      "beta": 0.42,
+      "odds_ratio": 2.0,
+      "eaf": 0.15,
+      "expected_swapped_beta": -0.42,
+      "expected_swapped_or": 0.5,
+      "expected_swapped_eaf": 0.85
+    },
+    "z_score_fallback": {
+      "columns": ["chromosome", "base_pair_location", "effect_allele", "other_allele", "beta", "standard_error", "effect_allele_frequency", "p_value", "z_score"],
+      "row": { "chromosome": "19", "base_pair_location": 11089432, "effect_allele": "A", "other_allele": "G", "beta": null, "standard_error": null, "z_score": 5.71, "effect_allele_frequency": 0.002, "p_value": 1.1e-8 },
+      "expected_valid": true,
+      "expected_se_coerced_to_zero": false,
+      "expected_genome_wide_sig": true
+    }
+  }
+}

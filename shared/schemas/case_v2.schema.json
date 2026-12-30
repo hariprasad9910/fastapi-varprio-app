@@ -1,0 +1,357 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://varprio.trisutrals.com/schemas/case_v2.schema.json",
+  "title": "VarPrio v2.0 Canonical AnalysisCase Schema",
+  "type": "object",
+  "required": [
+    "case_id",
+    "domain",
+    "genome_build",
+    "mode",
+    "status",
+    "sample_metadata",
+    "biomarkers",
+    "variants",
+    "audit_log"
+  ],
+  "properties": {
+    "case_id": { "type": "string" },
+    "title": { "type": "string" },
+    "domain": { "enum": ["germline", "somatic", "pathogen", "cohort"] },
+    "genome_build": { "enum": ["GRCh38", "GRCh37", "H37Rv", "MN908947.3"] },
+    "mode": {
+      "enum": [
+        "trio",
+        "singleton",
+        "tumor_normal",
+        "tumor_only",
+        "illumina_wgs",
+        "ont_r10_4_1",
+        "cohort_exwas"
+      ]
+    },
+    "status": {
+      "enum": [
+        "queued",
+        "enriching",
+        "ready_for_interpretation",
+        "in_review",
+        "approved"
+      ]
+    },
+    "report_version": { "type": "string" },
+    "report_state": { "enum": ["draft", "approved", "revised"] },
+    "sample_metadata": {
+      "type": "object",
+      "required": [
+        "sample_id",
+        "assay_name",
+        "lab_qc_status",
+        "median_exon_coverage"
+      ],
+      "properties": {
+        "sample_id": { "type": "string" },
+        "patient_name": { "type": "string" },
+        "dob": { "type": "string" },
+        "biological_sex": { "enum": ["male", "female", "unknown"] },
+        "ordering_provider": { "type": "string" },
+        "specimen_source": { "type": "string" },
+        "collection_date": { "type": "string" },
+        "receipt_date": { "type": "string" },
+        "report_date": { "type": "string" },
+        "accession_id": { "type": "string" },
+        "disease_ontology": {
+          "type": ["object", "null"],
+          "properties": {
+            "system": { "type": "string" },
+            "code": { "type": "string" },
+            "label": { "type": "string" }
+          }
+        },
+        "hpo_terms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "ic_score": { "type": "number" }
+            }
+          }
+        },
+        "tumor_purity_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "assay_name": { "type": "string" },
+        "panel_footprint_mb": { "type": ["number", "null"] },
+        "lab_qc_status": { "enum": ["PASS", "WARN", "FAIL"] },
+        "median_exon_coverage": { "type": "number" },
+        "pct_bases_ge_20x": { "type": ["number", "null"] },
+        "pct_bases_ge_100x": { "type": ["number", "null"] },
+        "total_raw_variants": { "type": "integer" },
+        "cohort_size": { "type": ["integer", "null"] },
+        "sequencing_platform": { "type": "string" },
+        "specimen_note": { "type": "string" },
+        "pertinent_negatives": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "biomarkers": {
+      "type": "object",
+      "properties": {
+        "tmb": {
+          "type": ["object", "null"],
+          "properties": {
+            "score_mut_mb": { "type": "number" },
+            "ci_95": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+            "status": { "enum": ["TMB-LOW", "TMB-INTERMEDIATE", "TMB-HIGH", "TMB-VERY-HIGH"] },
+            "ci_overlaps_cutoff": { "type": "boolean" },
+            "cutoff": { "type": "number" }
+          }
+        },
+        "msi": {
+          "type": ["object", "null"],
+          "properties": {
+            "unstable_pct": { "type": "number" },
+            "unstable_sites": { "type": "integer" },
+            "assessed_sites": { "type": "integer" },
+            "status": { "enum": ["MSS", "MSI-L", "MSI-H", "EQUIVOCAL"] },
+            "cutoff_pct": { "type": "number" }
+          }
+        },
+        "hrd": {
+          "type": ["object", "null"],
+          "properties": {
+            "gis_score": { "type": "number" },
+            "loh_pct": { "type": "number" },
+            "status": { "enum": ["HRD-POSITIVE", "HRD-NEGATIVE", "INCONCLUSIVE"] },
+            "cutoff_gis": { "type": "number" }
+          }
+        },
+        "germline_top_match": {
+          "type": ["object", "null"],
+          "properties": {
+            "gene": { "type": "string" },
+            "condition": { "type": "string" },
+            "exomiser_score": { "type": "number" },
+            "matched_hpo_count": { "type": "integer" },
+            "total_hpo_count": { "type": "integer" }
+          }
+        },
+        "pathogen_qc": {
+          "type": ["object", "null"],
+          "properties": {
+            "species": { "type": "string" },
+            "lineage": { "type": "string" },
+            "resistance_summary": { "type": "string" },
+            "nextclade_score": { "type": "number" },
+            "nextclade_status": { "enum": ["good", "mediocre", "bad"] },
+            "penalties": { "type": "object" },
+            "minor_variant_count": { "type": "integer" }
+          }
+        },
+        "cohort_qc": {
+          "type": ["object", "null"],
+          "properties": {
+            "sample_size": { "type": "integer" },
+            "cases": { "type": "integer" },
+            "controls": { "type": "integer" },
+            "lambda_gc": { "type": "number" },
+            "lambda_gc_status": { "enum": ["PASS", "WARN", "FAIL"] },
+            "top_skato_gene": { "type": "string" },
+            "top_skato_p": { "type": "number" },
+            "prs_id": { "type": "string" },
+            "prs_trait": { "type": "string" },
+            "prs_z_norm2": { "type": "number" },
+            "prs_percentile": { "type": "number" },
+            "gwas_ssf_version": { "type": "string" },
+            "gwas_ssf_valid": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/PrioritizedVariant" }
+    },
+    "audit_log": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/AuditEvent" }
+    },
+    "report_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["version", "action", "timestamp", "user"],
+        "properties": {
+          "version": { "type": "string" },
+          "action": { "enum": ["draft", "approve", "revise"] },
+          "timestamp": { "type": "string" },
+          "user": { "type": "string" },
+          "edit_reason": { "type": ["string", "null"] },
+          "signoff_names": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "EvidenceCriterion": {
+      "type": "object",
+      "required": ["code", "strength", "points", "status"],
+      "properties": {
+        "code": { "type": "string" },
+        "strength": {
+          "enum": [
+            "Very Strong",
+            "Strong",
+            "Moderate+",
+            "Moderate",
+            "Supporting",
+            "Stand-Alone",
+            "Excluded",
+            "Unmet"
+          ]
+        },
+        "points": { "type": "integer" },
+        "status": { "enum": ["met", "unmet", "excluded", "benign_met"] },
+        "source": { "type": "string" },
+        "reason": { "type": "string" },
+        "direction": { "enum": ["pathogenic", "benign", "neutral"] }
+      }
+    },
+    "PrioritizedVariant": {
+      "type": "object",
+      "required": [
+        "variant_id",
+        "identity",
+        "sample_qc",
+        "population_and_constraint",
+        "in_silico",
+        "orthogonal_validation",
+        "curation"
+      ],
+      "properties": {
+        "variant_id": { "type": "string" },
+        "variant_class": { "enum": ["SNV", "INDEL", "CNV", "SV", "SPLICE", "FUSION", "AMR", "BURDEN", "PRS", "GWAS"] },
+        "identity": {
+          "type": "object",
+          "required": ["chrom", "pos", "ref", "alt", "gene", "consequence"],
+          "properties": {
+            "chrom": { "type": "string" },
+            "pos": { "type": "integer" },
+            "ref": { "type": "string" },
+            "alt": { "type": "string" },
+            "gene": { "type": "string" },
+            "mane_select_transcript": { "type": ["string", "null"] },
+            "hgvs_c": { "type": ["string", "null"] },
+            "hgvs_p": { "type": ["string", "null"] },
+            "rsid": { "type": ["string", "null"] },
+            "consequence": { "type": "string" },
+            "is_acmg_sf_v33": { "type": "boolean" },
+            "gene_cancer_role": { "enum": ["TSG", "Oncogene", "Dual", "None"] },
+            "exon_count_cnv": { "type": ["integer", "null"] },
+            "sv_size_bp": { "type": ["integer", "null"] }
+          }
+        },
+        "sample_qc": {
+          "type": "object",
+          "required": ["filter", "dp", "vaf"],
+          "properties": {
+            "filter": { "type": "string" },
+            "qual": { "type": ["number", "null"] },
+            "dp": { "type": "integer" },
+            "alt_reads": { "type": ["integer", "null"] },
+            "vaf": { "type": "number" },
+            "zygosity": { "type": "string" },
+            "gq": { "type": ["number", "null"] },
+            "sb": { "type": ["number", "null"] },
+            "tlod": { "type": ["number", "null"] },
+            "germq": { "type": ["number", "null"] },
+            "roq": { "type": ["number", "null"] },
+            "f1r2": { "type": ["array", "null"], "items": { "type": "integer" } },
+            "f2r1": { "type": ["array", "null"], "items": { "type": "integer" } },
+            "mbq": { "type": ["number", "null"] },
+            "mmq": { "type": ["number", "null"] },
+            "mpos": { "type": ["number", "null"] },
+            "in_homopolymer": { "type": "boolean" },
+            "in_segdup": { "type": "boolean" },
+            "in_pseudogene": { "type": "boolean" },
+            "fold_change": { "type": ["number", "null"] }
+          }
+        },
+        "population_and_constraint": {
+          "type": "object",
+          "properties": {
+            "gnomad_v4_grpmax_faf95": { "type": ["number", "null"] },
+            "gnomad_v4_non_ukb_af": { "type": ["number", "null"] },
+            "gnomad_v4_an": { "type": ["integer", "null"] },
+            "gnomad_v4_nhomalt": { "type": ["integer", "null"] },
+            "bottlenecked_pop_only": { "type": "boolean" },
+            "loeuf_v4": { "type": ["number", "null"] },
+            "loeuf_source": { "type": ["string", "null"] },
+            "loeuf_decile": { "type": ["integer", "null"] },
+            "pli": { "type": ["number", "null"] },
+            "missense_z": { "type": ["number", "null"] }
+          }
+        },
+        "in_silico": {
+          "type": "object",
+          "properties": {
+            "revel": { "type": ["object", "null"] },
+            "alphamissense": { "type": ["object", "null"] },
+            "spliceai": { "type": ["object", "null"] },
+            "cadd_phred": { "type": ["number", "null"] },
+            "exomiser_score": { "type": ["number", "null"] }
+          }
+        },
+        "germline_assessment": { "type": ["object", "null"] },
+        "somatic_assessment": { "type": ["object", "null"] },
+        "pathogen_assessment": { "type": ["object", "null"] },
+        "cohort_assessment": { "type": ["object", "null"] },
+        "orthogonal_validation": {
+          "type": "object",
+          "required": ["required", "method", "rationale"],
+          "properties": {
+            "required": { "type": "boolean" },
+            "method": { "type": "string" },
+            "rationale": { "type": "string" },
+            "estimated_savings_usd": { "type": ["number", "null"] }
+          }
+        },
+        "curation": {
+          "type": "object",
+          "required": ["reporting_bin", "review_state"],
+          "properties": {
+            "reporting_bin": {
+              "enum": [
+                "causal",
+                "tier1_actionable",
+                "tier2_actionable",
+                "secondary_finding",
+                "vus_to_report",
+                "not_relevant"
+              ]
+            },
+            "review_state": { "enum": ["needs_review", "draft", "final"] },
+            "curator_notes": { "type": "string" },
+            "interpretation_text": { "type": "string" },
+            "criteria_overrides": { "type": "object" },
+            "last_updated_by": { "type": "string" },
+            "last_updated_at": { "type": "string" }
+          }
+        }
+      }
+    },
+    "AuditEvent": {
+      "type": "object",
+      "required": ["event_id", "timestamp", "user", "entity_type", "entity_id", "event_name", "description"],
+      "properties": {
+        "event_id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "user": { "type": "string" },
+        "entity_type": { "enum": ["case", "variant", "report", "filter", "qc"] },
+        "entity_id": { "type": "string" },
+        "event_name": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    }
+  }
+}

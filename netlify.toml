@@ -1,13 +1,18 @@
 [build]
-  publish = "frontend"
-  command = "echo 'Static frontend ready for Netlify CDN'"
+  base = "frontend"
+  command = "npm install --no-audit --no-fund && npm run build"
+  publish = "dist"
 
-# Proxy /api/* directly to the Render FastAPI backend to eliminate CORS errors
-[[redirects]]
-  from = "/api/*"
-  to = "https://varprio-fastapi-backend.onrender.com/api/:splat"
-  status = 200
-  force = true
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/cohorts/v2/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+    Access-Control-Allow-Origin = "*"
 
 [[headers]]
   for = "/*"
@@ -15,3 +20,8 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -1,29 +1,26 @@
+# Root Dockerfile mirror for Render deployments configured at repository root
+FROM python:3.12-slim AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /build
+COPY backend/requirements.txt ./requirements.txt
+RUN pip install --prefix=/install -r requirements.txt
+
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    MPLCONFIGDIR=/tmp/matplotlib
+    PORT=10000
 
 WORKDIR /app
-
-# Install system font/image libs needed by matplotlib/pillow/reportlab
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libfreetype6 \
-    libpng16-16 \
-    libtiff6 \
-    fonts-dejavu-core \
-    && rm -rf /var/lib/apt/lists/*
-
-COPY backend/requirements.txt /app/backend/requirements.txt
-RUN pip install --no-cache-dir -r /app/backend/requirements.txt
-
+COPY --from=builder /install /usr/local
+COPY shared /app/shared
 COPY backend /app/backend
-COPY frontend /app/frontend
 
 WORKDIR /app/backend
+RUN python build_ref_bundle.py
 
-# Default 7860 works seamlessly on Hugging Face Spaces; Render/Koyeb inject $PORT
-ENV PORT=7860
-EXPOSE 7860
-
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860}"]
+EXPOSE 10000
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1 --limit-concurrency 20"]

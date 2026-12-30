@@ -1,0 +1,1157 @@
+{
+  "case_id": "VP-2026-DRAVET-01",
+  "title": "Pediatric Dravet Syndrome Trio",
+  "domain": "germline",
+  "genome_build": "GRCh38",
+  "mode": "trio",
+  "status": "ready_for_interpretation",
+  "report_version": "v1.0",
+  "report_state": "draft",
+  "sample_metadata": {
+    "sample_id": "PROBAND_DRAVET_01",
+    "patient_name": "DEMO-PED-041",
+    "dob": "2023-04-12",
+    "biological_sex": "female",
+    "ordering_provider": "Dr. A. Menon (Pediatric Neurology)",
+    "specimen_source": "Peripheral Blood (EDTA)",
+    "collection_date": "2026-12-18",
+    "receipt_date": "2026-12-19",
+    "report_date": "2026-12-30",
+    "accession_id": "ACC-2026-G041",
+    "disease_ontology": {
+      "system": "OMIM",
+      "code": "607208",
+      "label": "Dravet syndrome"
+    },
+    "hpo_terms": [
+      {
+        "id": "HP:0001250",
+        "label": "Seizures",
+        "ic_score": 4.2
+      },
+      {
+        "id": "HP:0002373",
+        "label": "Febrile seizures",
+        "ic_score": 6.8
+      },
+      {
+        "id": "HP:0001263",
+        "label": "Global developmental delay",
+        "ic_score": 4.9
+      },
+      {
+        "id": "HP:0001252",
+        "label": "Hypotonia",
+        "ic_score": 3.7
+      }
+    ],
+    "tumor_purity_pct": null,
+    "assay_name": "Clinical Trio WES (42 Mb coding, Illumina NovaSeq)",
+    "panel_footprint_mb": 42.0,
+    "lab_qc_status": "PASS",
+    "median_exon_coverage": 98.4,
+    "pct_bases_ge_20x": 98.7,
+    "total_raw_variants": 48320,
+    "sequencing_platform": "Illumina NovaSeq X (2\u00d7150 bp)",
+    "pertinent_negatives": [
+      "SCN2A",
+      "STXBP1",
+      "CDKL5",
+      "GABRG2",
+      "PCDH19"
+    ]
+  },
+  "biomarkers": {
+    "germline_top_match": {
+      "gene": "SCN1A",
+      "condition": "Dravet syndrome (AD, OMIM:607208)",
+      "exomiser_score": 0.98,
+      "matched_hpo_count": 4,
+      "total_hpo_count": 4
+    }
+  },
+  "variants": [
+    {
+      "variant_id": "chr2-166001520-G-A",
+      "variant_class": "SNV",
+      "identity": {
+        "chrom": "chr2",
+        "pos": 166001520,
+        "ref": "G",
+        "alt": "A",
+        "gene": "SCN1A",
+        "mane_select_transcript": "NM_001165963.4",
+        "hgvs_c": "c.4933C>T",
+        "hgvs_p": "p.Arg1645*",
+        "rsid": "rs121917953",
+        "consequence": "stop_gained",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 990,
+        "dp": 64,
+        "alt_reads": 31,
+        "vaf": 0.484,
+        "zygosity": "de_novo_het",
+        "gq": 99,
+        "sb": 0.4,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": 0.0,
+        "gnomad_v4_non_ukb_af": 0.0,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": 0.12,
+        "loeuf_source": "gnomAD_v4.1_autosome",
+        "loeuf_decile": 1,
+        "pli": 1.0,
+        "missense_z": 4.82
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": 0.02,
+          "calibrated_code": "BP4_Supporting",
+          "points": -1
+        },
+        "cadd_phred": 39.0,
+        "exomiser_score": 0.98
+      },
+      "germline_assessment": {
+        "class": "Pathogenic",
+        "total_points": 14,
+        "pathogenic_points": 15,
+        "benign_points": -1,
+        "conflicting_evidence": false,
+        "ba1_met": false,
+        "is_acmg_sf_v33": false,
+        "constraint": {
+          "loeuf_v4": 0.12,
+          "loeuf_source": "gnomAD_v4.1_autosome",
+          "loeuf_decile": 1,
+          "pli": 1.0,
+          "missense_z": 4.82,
+          "constrained": true
+        },
+        "criteria": [
+          {
+            "code": "PVS1",
+            "strength": "Very Strong",
+            "points": 8,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "Null variant in LOF-constrained gene"
+          },
+          {
+            "code": "PS2",
+            "strength": "Strong",
+            "points": 4,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "Confirmed maternity & paternity de novo"
+          },
+          {
+            "code": "BP4",
+            "strength": "Supporting",
+            "points": -1,
+            "status": "benign_met",
+            "direction": "benign",
+            "source": "SpliceAI 0.02"
+          },
+          {
+            "code": "PP4",
+            "strength": "Moderate",
+            "points": 2,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "Phenotype specificity",
+            "reason": "Specific HPO/phenotype match"
+          },
+          {
+            "code": "PP5",
+            "strength": "Excluded",
+            "points": 0,
+            "status": "excluded",
+            "direction": "neutral",
+            "reason": "Excluded per ClinGen SVI (Biesecker & Harrison 2018); ClinVar informational only"
+          },
+          {
+            "code": "PM2",
+            "strength": "Supporting",
+            "points": 1,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "gnomAD v4.1 grpmax_faf95 rare/absent (capped at Supporting +1)"
+          }
+        ]
+      },
+      "somatic_assessment": null,
+      "pathogen_assessment": null,
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": false,
+        "method": "No Routine Confirmation Required",
+        "rationale": "PASS germline SNV (DP=64x, VAF=48.4%, QUAL=990, outside repeats/pseudogenes) meets 99.7\u2013100% Sanger concordance.",
+        "estimated_savings_usd": 240
+      },
+      "curation": {
+        "reporting_bin": "causal",
+        "review_state": "final",
+        "curator_notes": "Primary causal de novo nonsense variant matching Dravet phenotype.",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr13-32340300-GT-G",
+      "variant_class": "INDEL",
+      "identity": {
+        "chrom": "chr13",
+        "pos": 32340300,
+        "ref": "GT",
+        "alt": "G",
+        "gene": "BRCA2",
+        "mane_select_transcript": "NM_000059.4",
+        "hgvs_c": "c.5946del",
+        "hgvs_p": "p.Ser1982Argfs*22",
+        "rsid": "rs80359550",
+        "consequence": "frameshift_variant",
+        "is_acmg_sf_v33": true,
+        "gene_cancer_role": "TSG",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 780,
+        "dp": 58,
+        "alt_reads": 27,
+        "vaf": 0.466,
+        "zygosity": "het",
+        "gq": 99,
+        "sb": 1.1,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": 1e-05,
+        "gnomad_v4_non_ukb_af": 1e-05,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": 0.51,
+        "loeuf_source": "gnomAD_v4.1_autosome",
+        "loeuf_decile": 4,
+        "pli": 0.0,
+        "missense_z": 0.18
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": 0.0,
+          "calibrated_code": "BP4_Supporting",
+          "points": -1
+        },
+        "cadd_phred": 35.0,
+        "exomiser_score": 0.34
+      },
+      "germline_assessment": {
+        "class": "Likely Pathogenic",
+        "total_points": 8,
+        "pathogenic_points": 9,
+        "benign_points": -1,
+        "conflicting_evidence": false,
+        "ba1_met": false,
+        "is_acmg_sf_v33": true,
+        "constraint": {
+          "loeuf_v4": 0.51,
+          "loeuf_source": "gnomAD_v4.1_autosome",
+          "loeuf_decile": 4,
+          "pli": 0.0,
+          "missense_z": 0.18,
+          "constrained": true
+        },
+        "criteria": [
+          {
+            "code": "PVS1",
+            "strength": "Very Strong",
+            "points": 8,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "Null variant in LOF-constrained gene"
+          },
+          {
+            "code": "BP4",
+            "strength": "Supporting",
+            "points": -1,
+            "status": "benign_met",
+            "direction": "benign",
+            "source": "SpliceAI 0.0"
+          },
+          {
+            "code": "PM2",
+            "strength": "Supporting",
+            "points": 1,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "gnomAD v4.1 grpmax_faf95 rare/absent (capped at Supporting +1)"
+          }
+        ]
+      },
+      "somatic_assessment": null,
+      "pathogen_assessment": null,
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": true,
+        "method": "Bidirectional Sanger Sequencing",
+        "rationale": "Indels, borderline SNVs (VAF \u2265 15%), low depth/QUAL, or repeat/pseudogene overlap require orthogonal Sanger confirmation.",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "secondary_finding",
+        "review_state": "needs_review",
+        "curator_notes": "ACMG SF v3.3 opt-in secondary finding; recommend cascade testing.",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr1-94021540-C-G",
+      "variant_class": "SNV",
+      "identity": {
+        "chrom": "chr1",
+        "pos": 94021540,
+        "ref": "C",
+        "alt": "G",
+        "gene": "ABCA4",
+        "mane_select_transcript": "NM_000350.3",
+        "hgvs_c": "c.5196+1137G>C",
+        "hgvs_p": null,
+        "rsid": null,
+        "consequence": "intron_variant",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 650,
+        "dp": 44,
+        "alt_reads": 22,
+        "vaf": 0.5,
+        "zygosity": "het",
+        "gq": 95,
+        "sb": 0.8,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": 0.00015,
+        "gnomad_v4_non_ukb_af": 0.00015,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": 0.55,
+        "loeuf_source": "gnomAD_v4.1_autosome",
+        "loeuf_decile": 4,
+        "pli": 0.02,
+        "missense_z": 0.88
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": 0.44,
+          "calibrated_code": "PP3_Supporting",
+          "points": 1
+        },
+        "cadd_phred": 14.2,
+        "exomiser_score": 0.72
+      },
+      "germline_assessment": {
+        "class": "VUS",
+        "total_points": 2,
+        "pathogenic_points": 2,
+        "benign_points": 0,
+        "conflicting_evidence": false,
+        "ba1_met": false,
+        "is_acmg_sf_v33": false,
+        "constraint": {
+          "loeuf_v4": 0.55,
+          "loeuf_source": "gnomAD_v4.1_autosome",
+          "loeuf_decile": 4,
+          "pli": 0.02,
+          "missense_z": 0.88,
+          "constrained": true
+        },
+        "criteria": [
+          {
+            "code": "PP3",
+            "strength": "Supporting",
+            "points": 1,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "SpliceAI 0.44",
+            "reason": "SpliceAI 0.44"
+          },
+          {
+            "code": "PM2",
+            "strength": "Supporting",
+            "points": 1,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "gnomAD v4.1 grpmax_faf95 rare/absent (capped at Supporting +1)"
+          }
+        ]
+      },
+      "somatic_assessment": null,
+      "pathogen_assessment": null,
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": true,
+        "method": "Targeted RNA-seq / RT-PCR",
+        "rationale": "Splicing alert (SpliceAI=0.44 \u2265 0.20) or fusion requires transcript-level confirmation (DV200/RINe QC).",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "vus_to_report",
+        "review_state": "needs_review",
+        "curator_notes": "Deep intronic splice VUS \u2014 Targeted RNA-seq recommended.",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chrX-25008112-C-T",
+      "variant_class": "SNV",
+      "identity": {
+        "chrom": "chrX",
+        "pos": 25008112,
+        "ref": "C",
+        "alt": "T",
+        "gene": "ARX",
+        "mane_select_transcript": "NM_139058.3",
+        "hgvs_c": "c.1117G>A",
+        "hgvs_p": "p.Gln373*",
+        "rsid": null,
+        "consequence": "stop_gained",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 810,
+        "dp": 38,
+        "alt_reads": 19,
+        "vaf": 0.5,
+        "zygosity": "het",
+        "gq": 99,
+        "sb": 0.7,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": 0.0,
+        "gnomad_v4_non_ukb_af": 0.0,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": 0.11,
+        "loeuf_source": "gnomAD_v2.1.1_sex_chrom",
+        "loeuf_decile": 1,
+        "pli": 0.99,
+        "missense_z": 3.6
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "cadd_phred": 38.0,
+        "exomiser_score": 0.84
+      },
+      "germline_assessment": {
+        "class": "Likely Pathogenic",
+        "total_points": 9,
+        "pathogenic_points": 9,
+        "benign_points": 0,
+        "conflicting_evidence": false,
+        "ba1_met": false,
+        "is_acmg_sf_v33": false,
+        "constraint": {
+          "loeuf_v4": 0.11,
+          "loeuf_source": "gnomAD_v2.1.1_sex_chrom",
+          "loeuf_decile": 1,
+          "pli": 0.99,
+          "missense_z": 3.6,
+          "constrained": true
+        },
+        "criteria": [
+          {
+            "code": "PVS1",
+            "strength": "Very Strong",
+            "points": 8,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "Null variant in LOF-constrained gene"
+          },
+          {
+            "code": "PM2",
+            "strength": "Supporting",
+            "points": 1,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "gnomAD v4.1 grpmax_faf95 rare/absent (capped at Supporting +1)"
+          }
+        ]
+      },
+      "somatic_assessment": null,
+      "pathogen_assessment": null,
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": false,
+        "method": "No Routine Confirmation Required",
+        "rationale": "PASS germline SNV (DP=38x, VAF=50.0%, QUAL=810, outside repeats/pseudogenes) meets 99.7\u2013100% Sanger concordance.",
+        "estimated_savings_usd": 240
+      },
+      "curation": {
+        "reporting_bin": "causal",
+        "review_state": "needs_review",
+        "curator_notes": "chrX locus uses gnomAD v2.1.1 LOEUF fallback (0.11).",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr16-8801420-C-T",
+      "variant_class": "SNV",
+      "identity": {
+        "chrom": "chr16",
+        "pos": 8801420,
+        "ref": "C",
+        "alt": "T",
+        "gene": "PMM2",
+        "mane_select_transcript": "NM_000303.3",
+        "hgvs_c": "c.422G>A",
+        "hgvs_p": "p.Arg141His",
+        "rsid": "rs28936415",
+        "consequence": "missense_variant",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 840,
+        "dp": 62,
+        "alt_reads": 31,
+        "vaf": 0.5,
+        "zygosity": "het",
+        "gq": 99,
+        "sb": 0.9,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": 0.00018,
+        "gnomad_v4_non_ukb_af": 0.00018,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": 0.48,
+        "loeuf_source": "gnomAD_v4.1_autosome",
+        "loeuf_decile": 3,
+        "pli": 0.12,
+        "missense_z": 1.15
+      },
+      "in_silico": {
+        "revel": {
+          "score": 0.884,
+          "calibrated_code": "PP3_Moderate",
+          "points": 2
+        },
+        "alphamissense": {
+          "score": 0.941,
+          "calibrated_code": "PP3_Moderate",
+          "points": 2
+        },
+        "spliceai": {
+          "max_delta": 0.01,
+          "calibrated_code": "BP4_Supporting",
+          "points": -1
+        },
+        "cadd_phred": 29.4,
+        "exomiser_score": 0.78
+      },
+      "germline_assessment": {
+        "class": "VUS",
+        "total_points": 5,
+        "pathogenic_points": 5,
+        "benign_points": 0,
+        "conflicting_evidence": false,
+        "ba1_met": false,
+        "is_acmg_sf_v33": false,
+        "constraint": {
+          "loeuf_v4": 0.48,
+          "loeuf_source": "gnomAD_v4.1_autosome",
+          "loeuf_decile": 3,
+          "pli": 0.12,
+          "missense_z": 1.15,
+          "constrained": true
+        },
+        "criteria": [
+          {
+            "code": "PM1",
+            "strength": "Moderate",
+            "points": 2,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "Critical functional domain / hotspot"
+          },
+          {
+            "code": "PP3",
+            "strength": "Moderate",
+            "points": 2,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "REVEL 0.884",
+            "reason": "REVEL 0.884"
+          },
+          {
+            "code": "PM2",
+            "strength": "Supporting",
+            "points": 1,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "gnomAD v4.1 grpmax_faf95 rare/absent (capped at Supporting +1)"
+          }
+        ]
+      },
+      "somatic_assessment": null,
+      "pathogen_assessment": null,
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": false,
+        "method": "No Routine Confirmation Required",
+        "rationale": "PASS germline SNV (DP=62x, VAF=50.0%, QUAL=840, outside repeats/pseudogenes) meets 99.7\u2013100% Sanger concordance.",
+        "estimated_savings_usd": 240
+      },
+      "curation": {
+        "reporting_bin": "vus_to_report",
+        "review_state": "needs_review",
+        "curator_notes": "PM1 + PP3 capped at +4 per ClinGen SVI.",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chrX-153743370-G-A",
+      "variant_class": "SNV",
+      "identity": {
+        "chrom": "chrX",
+        "pos": 153743370,
+        "ref": "G",
+        "alt": "A",
+        "gene": "ABCD1",
+        "mane_select_transcript": "NM_000033.4",
+        "hgvs_c": "c.1661G>A",
+        "hgvs_p": "p.Arg554His",
+        "rsid": null,
+        "consequence": "missense_variant",
+        "is_acmg_sf_v33": true,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 710,
+        "dp": 51,
+        "alt_reads": 24,
+        "vaf": 0.471,
+        "zygosity": "het",
+        "gq": 99,
+        "sb": 1.2,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": 0.0,
+        "gnomad_v4_non_ukb_af": 0.0,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": 0.26,
+        "loeuf_source": "gnomAD_v2.1.1_sex_chrom",
+        "loeuf_decile": 2,
+        "pli": 0.95,
+        "missense_z": 2.91
+      },
+      "in_silico": {
+        "revel": {
+          "score": 0.942,
+          "calibrated_code": "PP3_Strong",
+          "points": 4
+        },
+        "alphamissense": {
+          "score": 0.992,
+          "calibrated_code": "PP3_Strong",
+          "points": 4
+        },
+        "spliceai": {
+          "max_delta": 0.0,
+          "calibrated_code": "BP4_Supporting",
+          "points": -1
+        },
+        "cadd_phred": 31.0,
+        "exomiser_score": 0.41
+      },
+      "germline_assessment": {
+        "class": "VUS",
+        "total_points": 5,
+        "pathogenic_points": 5,
+        "benign_points": 0,
+        "conflicting_evidence": false,
+        "ba1_met": false,
+        "is_acmg_sf_v33": true,
+        "constraint": {
+          "loeuf_v4": 0.26,
+          "loeuf_source": "gnomAD_v2.1.1_sex_chrom",
+          "loeuf_decile": 2,
+          "pli": 0.95,
+          "missense_z": 2.91,
+          "constrained": true
+        },
+        "criteria": [
+          {
+            "code": "PP3",
+            "strength": "Strong",
+            "points": 4,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "REVEL 0.942",
+            "reason": "REVEL 0.942"
+          },
+          {
+            "code": "PM2",
+            "strength": "Supporting",
+            "points": 1,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "gnomAD v4.1 grpmax_faf95 rare/absent (capped at Supporting +1)"
+          }
+        ]
+      },
+      "somatic_assessment": null,
+      "pathogen_assessment": null,
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": false,
+        "method": "No Routine Confirmation Required",
+        "rationale": "PASS germline SNV (DP=51x, VAF=47.1%, QUAL=710, outside repeats/pseudogenes) meets 99.7\u2013100% Sanger concordance.",
+        "estimated_savings_usd": 240
+      },
+      "curation": {
+        "reporting_bin": "vus_to_report",
+        "review_state": "needs_review",
+        "curator_notes": "Newly added ACMG SF v3.3 gene (June 2025, adrenoleukodystrophy).",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr6-33409218-A-G",
+      "variant_class": "SNV",
+      "identity": {
+        "chrom": "chr6",
+        "pos": 33409218,
+        "ref": "A",
+        "alt": "G",
+        "gene": "SYNGAP1",
+        "mane_select_transcript": "NM_006772.3",
+        "hgvs_c": "c.1167-4A>G",
+        "hgvs_p": null,
+        "rsid": null,
+        "consequence": "splice_region_variant",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 520,
+        "dp": 51,
+        "alt_reads": 24,
+        "vaf": 0.471,
+        "zygosity": "het",
+        "gq": 96,
+        "sb": 1.4,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": 0.0,
+        "gnomad_v4_non_ukb_af": 0.0,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": 0.16,
+        "loeuf_source": "gnomAD_v4.1_autosome",
+        "loeuf_decile": 1,
+        "pli": 1.0,
+        "missense_z": 4.1
+      },
+      "in_silico": {
+        "revel": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": 0.25,
+          "calibrated_code": "PP3_Supporting",
+          "points": 1
+        },
+        "cadd_phred": 23.1,
+        "exomiser_score": 0.71
+      },
+      "germline_assessment": {
+        "class": "VUS",
+        "total_points": 2,
+        "pathogenic_points": 2,
+        "benign_points": 0,
+        "conflicting_evidence": false,
+        "ba1_met": false,
+        "is_acmg_sf_v33": false,
+        "constraint": {
+          "loeuf_v4": 0.16,
+          "loeuf_source": "gnomAD_v4.1_autosome",
+          "loeuf_decile": 1,
+          "pli": 1.0,
+          "missense_z": 4.1,
+          "constrained": true
+        },
+        "criteria": [
+          {
+            "code": "PP3",
+            "strength": "Supporting",
+            "points": 1,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "SpliceAI 0.25",
+            "reason": "SpliceAI 0.25"
+          },
+          {
+            "code": "PM2",
+            "strength": "Supporting",
+            "points": 1,
+            "status": "met",
+            "direction": "pathogenic",
+            "source": "gnomAD v4.1 grpmax_faf95 rare/absent (capped at Supporting +1)"
+          }
+        ]
+      },
+      "somatic_assessment": null,
+      "pathogen_assessment": null,
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": true,
+        "method": "Targeted RNA-seq / RT-PCR",
+        "rationale": "Splicing alert (SpliceAI=0.25 \u2265 0.20) or fusion requires transcript-level confirmation (DV200/RINe QC).",
+        "estimated_savings_usd": 0
+      },
+      "curation": {
+        "reporting_bin": "vus_to_report",
+        "review_state": "needs_review",
+        "curator_notes": "",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    },
+    {
+      "variant_id": "chr11-66310200-A-G",
+      "variant_class": "SNV",
+      "identity": {
+        "chrom": "chr11",
+        "pos": 66310200,
+        "ref": "A",
+        "alt": "G",
+        "gene": "ACTN3",
+        "mane_select_transcript": null,
+        "hgvs_c": "c.1729C>T",
+        "hgvs_p": "p.Arg577*",
+        "rsid": "rs1815739",
+        "consequence": "missense_variant",
+        "is_acmg_sf_v33": false,
+        "gene_cancer_role": "None",
+        "exon_count_cnv": null,
+        "sv_size_bp": null
+      },
+      "sample_qc": {
+        "filter": "PASS",
+        "qual": 920,
+        "dp": 72,
+        "alt_reads": 36,
+        "vaf": 0.5,
+        "zygosity": "het",
+        "gq": 99,
+        "sb": 0.5,
+        "tlod": null,
+        "germq": null,
+        "roq": null,
+        "f1r2": null,
+        "f2r1": null,
+        "mbq": null,
+        "mmq": null,
+        "mpos": null,
+        "in_homopolymer": false,
+        "in_segdup": false,
+        "in_pseudogene": false,
+        "fold_change": null
+      },
+      "population_and_constraint": {
+        "gnomad_v4_grpmax_faf95": 0.34,
+        "gnomad_v4_non_ukb_af": 0.34,
+        "gnomad_v4_an": 1450000,
+        "gnomad_v4_nhomalt": 0,
+        "bottlenecked_pop_only": false,
+        "loeuf_v4": null,
+        "loeuf_source": "unavailable",
+        "loeuf_decile": null,
+        "pli": null,
+        "missense_z": null
+      },
+      "in_silico": {
+        "revel": {
+          "score": 0.12,
+          "calibrated_code": "BP4_Moderate",
+          "points": -2
+        },
+        "alphamissense": {
+          "score": null,
+          "calibrated_code": "Missing",
+          "points": 0
+        },
+        "spliceai": {
+          "max_delta": 0.0,
+          "calibrated_code": "BP4_Supporting",
+          "points": -1
+        },
+        "cadd_phred": null,
+        "exomiser_score": null
+      },
+      "germline_assessment": {
+        "class": "Benign",
+        "total_points": -10,
+        "pathogenic_points": 0,
+        "benign_points": -10,
+        "conflicting_evidence": false,
+        "ba1_met": true,
+        "is_acmg_sf_v33": false,
+        "constraint": {
+          "loeuf_v4": null,
+          "loeuf_source": "unavailable",
+          "loeuf_decile": null,
+          "pli": null,
+          "missense_z": null,
+          "constrained": false
+        },
+        "criteria": [
+          {
+            "code": "BA1",
+            "strength": "Stand-Alone",
+            "points": -8,
+            "status": "benign_met",
+            "direction": "benign",
+            "source": "gnomAD v4.1 grpmax_faf95 > 5% (AN \u2265 2000)"
+          },
+          {
+            "code": "BP4",
+            "strength": "Moderate",
+            "points": -2,
+            "status": "benign_met",
+            "direction": "benign",
+            "source": "REVEL 0.120"
+          }
+        ]
+      },
+      "somatic_assessment": null,
+      "pathogen_assessment": null,
+      "cohort_assessment": null,
+      "orthogonal_validation": {
+        "required": false,
+        "method": "No Routine Confirmation Required",
+        "rationale": "PASS germline SNV (DP=72x, VAF=50.0%, QUAL=920, outside repeats/pseudogenes) meets 99.7\u2013100% Sanger concordance.",
+        "estimated_savings_usd": 240
+      },
+      "curation": {
+        "reporting_bin": "not_relevant",
+        "review_state": "final",
+        "curator_notes": "",
+        "interpretation_text": "",
+        "criteria_overrides": {},
+        "last_updated_by": "system",
+        "last_updated_at": "2026-12-30T04:00:00Z"
+      }
+    }
+  ],
+  "audit_log": [
+    {
+      "event_id": "evt_g01",
+      "timestamp": "2026-12-30T03:55:00Z",
+      "user": "system",
+      "entity_type": "case",
+      "entity_id": "VP-2026-DRAVET-01",
+      "event_name": "ANALYSIS_COMPLETED",
+      "description": "Refined 48,320 raw trio WES variants to 8 prioritized review records (ClinGen SVI + ACMG SF v3.3)."
+    },
+    {
+      "event_id": "evt_g02",
+      "timestamp": "2026-12-30T04:01:00Z",
+      "user": "Dr. A. Menon",
+      "entity_type": "variant",
+      "entity_id": "chr2-166001520-G-A",
+      "event_name": "ASSESSMENT_FINALIZED",
+      "description": "Finalized SCN1A c.4933C>T (p.Arg1645*) as Pathogenic (+13 pts, Causal Bin)."
+    }
+  ],
+  "report_history": []
+}

@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: clip;
+  min-height: 100vh;
+}
+
+/* Crisp custom scrollbars for triage rail & slide-over drawer */
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 999px;
+}
+
+/* A4 / Letter @media print Clinical Genomics Report (zero headless Chromium in Render 512 MB RAM) */
+@page {
+  size: A4;
+  margin: 15mm 14mm;
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-size: 9px;
+    color: #475569;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-report {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+  .report-watermark {
+    position: fixed;
+    top: 40%;
+    left: 12%;
+    transform: rotate(-30deg);
+    font-size: 48px;
+    font-weight: 900;
+    color: rgba(220, 38, 38, 0.08);
+    pointer-events: none;
+    z-index: 0;
+  }
+}

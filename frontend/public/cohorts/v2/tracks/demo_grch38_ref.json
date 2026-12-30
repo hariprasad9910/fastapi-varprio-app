@@ -1,0 +1,33 @@
+{
+  "build": "GRCh38",
+  "tracks": {
+    "chr7:55191822": {
+      "ref_context": "ATTTTGGGCTGGCCAAACTGCTGGGTGCGGAAGAGAAAGAATACCATGCAGAAGGAGGCAAAGTAAGGA",
+      "depth": 540,
+      "alt_reads": 167,
+      "strand_fwd": 263,
+      "strand_rev": 277
+    },
+    "chr12:25239828": {
+      "ref_context": "ACTTGTGGTAGTTGGAGCTGGTGGCGTAGGCAAGAGTGCCTTGACGATACAGCTAATTCAGAATCATTT",
+      "depth": 949,
+      "alt_reads": 28,
+      "strand_fwd": 474,
+      "strand_rev": 475
+    },
+    "chr2:25234373": {
+      "ref_context": "ATGTCGAAGAGAGCCGCCTGGTGCTCCAGCTGCTGCGGCAGCTCTACGACATCTTCGAGAACCAGGAGA",
+      "depth": 1326,
+      "alt_reads": 53,
+      "strand_fwd": 662,
+      "strand_rev": 664
+    },
+    "chr2:166001520": {
+      "ref_context": "CAGCAAGAGGCGAAGGCAAATCTGGTCCGTCGCTCTGATTACTTGATGCCACCATACGAGCTGCTGCAG",
+      "depth": 64,
+      "alt_reads": 31,
+      "strand_fwd": 31,
+      "strand_rev": 33
+    }
+  }
+}
