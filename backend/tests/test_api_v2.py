@@ -129,7 +129,9 @@ def test_stream_upload_vcf_and_cleanup() -> None:
     assert res.status_code == 200
     v = res.json()["variants"][0]
     assert v["identity"]["gene"] == "SCN1A"
-    assert v["germline_assessment"]["class"] == "Pathogenic"
+    # Singleton with no PS2/PP4: PVS1(+8) + PM2_Supporting(+1) = +9 pts -> Likely Pathogenic (ClinGen SVI PM2 cap!)
+    assert v["germline_assessment"]["total_points"] == 9
+    assert v["germline_assessment"]["class"] == "Likely Pathogenic"
     assert v["orthogonal_validation"]["method"] == "No Routine Confirmation Required"
 
 
